@@ -21,6 +21,17 @@
     }
    ]
   },
+  "homesm.nimbus": {
+   "versions": [
+    {
+     "version": "0.1.0",
+     "sha256": "e54c7425011a1877370c8d2efa3310a7a0684458d6d7dc156e775e2fd4bbcfea",
+     "size": 3767296,
+     "issued": 1798840943
+    }
+   ],
+   "app": true
+  },
   "homesm.tasmota_plug_http": {
    "versions": [
     {
