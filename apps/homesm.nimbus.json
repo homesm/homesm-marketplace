@@ -1,0 +1,74 @@
+{
+  "id": "homesm.nimbus",
+  "repository": {
+    "name": "homesm/homesm-module-template",
+    "id": 1520908194,
+    "owner": 354843817
+  },
+  "owner": {
+    "id": 354843817,
+    "login": "homesm"
+  },
+  "versions": [
+    {
+      "version": "0.1.0",
+      "sha256": "e54c7425011a1877370c8d2efa3310a7a0684458d6d7dc156e775e2fd4bbcfea",
+      "size": 3767296,
+      "manifest": {
+        "format": 1,
+        "id": "homesm.nimbus",
+        "name": "Nimbus jars",
+        "summary": "An example module: invented jars that report the temperature and humidity of a made-up cloud and glow as brightly as they are told.",
+        "version": "0.1.0",
+        "item": "module",
+        "publisher": {
+          "id": "homesm",
+          "name": "homesm",
+          "url": "https://github.com/homesm",
+          "support": "https://github.com/homesm/homesm-module-template/issues"
+        },
+        "licence": "Apache-2.0",
+        "source": "https://github.com/homesm/homesm-module-template",
+        "homesm": ">=0.1.0 <2.0.0",
+        "languages": [
+          "en"
+        ],
+        "files": [
+          {
+            "path": "bin/nimbus.aarch64",
+            "target": "aarch64-linux-musl",
+            "sha256": "b1f1919ab15f024a6b46e5041fbfc34589521cf9b0044d0f6be22dd3370f4ae8"
+          },
+          {
+            "path": "bin/nimbus.riscv64",
+            "target": "riscv64-linux-musl",
+            "sha256": "304a89646b1fa03c30d1ab2167fce762e0faadd4033fb5b15046ef0e0c0c80dc"
+          },
+          {
+            "path": "bin/nimbus.x86_64",
+            "target": "x86_64-linux-musl",
+            "sha256": "0e5d7ee4ded74be98cddbcc21cb5e2178402a13cb4a7faff5e3fb45f22b13126"
+          }
+        ],
+        "module": {
+          "protocol": [
+            1
+          ],
+          "runs": {
+            "program": "bin/nimbus"
+          },
+          "memory_mib": 16,
+          "data_mib": 1,
+          "offers": [
+            "temperature_measurement",
+            "humidity_measurement",
+            "level"
+          ],
+          "setup": [
+            "add"
+          ]
+        }
+      }
+    }
+  ]
+}
