@@ -1,0 +1,18 @@
+# Who is asked to review a change. With "Require review from Code Owners" set
+# on main, a pull request needs the approval of an owner of every file it
+# changes (REVIEWING.md).
+
+# Everything: an item, the lists, the documents.
+*                     @homesm/maintainers
+
+# The tools decide what is accepted, the workflows what a run may do, and the
+# pinned contracts what an item is checked against. They are named here so
+# that a change to their owners is one line, and so that a pull request that
+# changes one of them cannot be merged without the owners' approval.
+/tools/               @homesm/maintainers
+/.github/             @homesm/maintainers
+/contracts/           @homesm/maintainers
+/publishers.json      @homesm/maintainers
+/apps.json            @homesm/maintainers
+/withdrawn.json       @homesm/maintainers
+/blocked.json         @homesm/maintainers

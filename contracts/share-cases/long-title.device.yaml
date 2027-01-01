@@ -1,0 +1,24 @@
+format: 1
+id: acme.long_plug
+maker: Acme
+model: Plug One
+title: Acme plug with a very long title that goes on past sixty characters
+protocol: http
+kind: plug
+settings:
+  host: {type: string, format: hostname, title: Address of the plug}
+connection:
+  http: {base: "http://{host}"}
+polls:
+  - id: state
+    every: PT30S
+    http: {method: GET, path: /status}
+parts:
+  - id: main
+    capabilities:
+      - capability: onoff
+        values:
+          "on": {http: {poll: state, pointer: /on}}
+        commands:
+          turn_on:
+            http: {method: GET, path: "/relay?on=1"}

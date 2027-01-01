@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "type": "recipe",
+  "id": "fixed_light",
+  "name": "Fixed light",
+  "blanks": [
+    {
+      "id": "light",
+      "title": "Which light",
+      "type": "part",
+      "capability": "onoff"
+    }
+  ],
+  "rule": {
+    "format": 1,
+    "type": "rule",
+    "id": "fixed_light",
+    "name": "Fixed light",
+    "enabled": true,
+    "when": [
+      {
+        "id": "dusk",
+        "kind": "sun",
+        "event": "sunset"
+      }
+    ],
+    "then": [
+      {
+        "id": "on",
+        "do": "command",
+        "target": {
+          "blank": "light"
+        },
+        "capability": "onoff",
+        "command": "turn_on"
+      },
+      {
+        "id": "also",
+        "do": "command",
+        "target": {
+          "device": "d_lamp_1",
+          "part": "main"
+        },
+        "capability": "onoff",
+        "command": "turn_on"
+      }
+    ]
+  }
+}

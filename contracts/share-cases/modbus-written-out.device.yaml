@@ -1,0 +1,16 @@
+format: 1
+id: acme.fixed_meter
+maker: Acme
+model: Meter
+protocol: modbus
+kind: power_meter
+settings:
+  host: {type: string, title: Address of the gateway}
+connection:
+  modbus: {host: "203.0.113.7", unit: 1}
+parts:
+  - id: main
+    capabilities:
+      - capability: power_measurement
+        values:
+          power: {modbus: {table: input_register, address: 12, type: f32, every: PT10S}}

@@ -1,0 +1,22 @@
+# The form that links an app's repository, once. The labels are what the
+# robot reads the answers by: tools/lib/form.mjs holds the same words, and a
+# test compares them.
+name: Add an app
+description: Give the link of your app's repository, once. New releases are taken by themselves.
+title: "Add an app"
+body:
+  - type: input
+    id: repository
+    attributes:
+      label: Repository
+      description: The app's public repository on GitHub, with a release made by the template's workflow.
+      placeholder: https://github.com/octo-cat/desk-plug
+    validations:
+      required: true
+  - type: checkboxes
+    id: licence
+    attributes:
+      label: Licence
+      options:
+        - label: I may share this app. Its name, its link and my GitHub name are public in the Marketplace.
+          required: true

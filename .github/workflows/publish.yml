@@ -1,0 +1,164 @@
+# Publishes the catalogue and the data items' files on the branch
+# `published`, from which every home reads them, at
+# https://raw.githubusercontent.com/homesm/homesm-marketplace/published/.
+#
+# It runs after a merge to main, as the last part of the robot's own runs when
+# the branch community changed (share.yml, releases.yml), and when a
+# maintainer starts it. It takes the project's own items and the lists from
+# main, and what everyone shared from the branch community, both as they are
+# when it runs: so a run that is started again never publishes an older state.
+#
+# Two jobs, so that neither can do the other's part. No job holds a secret:
+#
+# - `build` can only read. It checks every item, builds the published folder
+#   from the two branches and the folder published before, checks it as a home
+#   would take it, and hands it on.
+# - `publish` may write to the repository, and does one thing: it makes the
+#   folder the next commit of the branch `published` with git
+#   (tools/publish-branch.sh). It installs nothing and runs no Node program
+#   (tools/check-rules.mjs).
+#
+# Both run for the branch main and for no other. That line guards against a
+# start from the wrong branch by mistake; it is no wall, because whoever may
+# push a branch to this repository can push one whose copy of this file says
+# otherwise. The wall is the repository's setting that nobody but the owner
+# may push (REVIEWING.md, "Settings on GitHub").
+#
+# The versions are numbered from the record of what was published before,
+# which is fetched into a folder outside the checkout. A branch that could not
+# be fetched stops the run: only the repository's own answer that it has no
+# such branch is taken for "nothing was published yet". And the commit is put
+# on top of the one the folder was built from: when something else was
+# published meanwhile, git refuses the push, and no record is overwritten.
+#
+# Every command in it is run by the tools' tests (tools/local-marketplace.mjs).
+name: publish
+
+on:
+  push:
+    branches: [main]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One publishing at a time, each from what the one before published. Of
+# several that wait, the last one runs, and publishes what all of them would.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: check the items and build the published folder
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      from: ${{ steps.record.outputs.commit }}
+    steps:
+      - name: Check out the main branch, as it is now
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Fetch what was published before, for its record
+        id: record
+        env:
+          REPOSITORY: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          fetched=0
+          sh tools/fetch-published.sh "$REPOSITORY" "$RUNNER_TEMP/published" || fetched=$?
+          case "$fetched" in
+            0) echo "commit=$(git -C "$RUNNER_TEMP/published" rev-parse HEAD)" >> "$GITHUB_OUTPUT" ;;
+            3) echo "Nothing was published yet: every item begins at version 1.0.0" ;;
+            *) exit 1 ;;
+          esac
+
+      - name: Fetch what the community shared, as data
+        id: community
+        env:
+          REPOSITORY: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          fetched=0
+          sh tools/fetch-published.sh "$REPOSITORY" "$RUNNER_TEMP/community" community || fetched=$?
+          case "$fetched" in
+            0) echo "folder=$RUNNER_TEMP/community" >> "$GITHUB_OUTPUT" ;;
+            3) echo "Nothing was shared yet" ;;
+            *) exit 1 ;;
+          esac
+
+      - name: Install Node.js 24
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Install the two packages of the lock file, without their scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Check every item of the project's own
+        run: node tools/check-items.mjs
+
+      - name: Build the published folder
+        env:
+          COMMUNITY: ${{ steps.community.outputs.folder }}
+          FROM: ${{ steps.record.outputs.commit }}
+        run: |
+          set -- --issued "$(date +%s)"
+          if [ -n "$FROM" ]; then set -- "$@" --published "$RUNNER_TEMP/published"; else set -- "$@" --first; fi
+          if [ -n "$COMMUNITY" ]; then set -- "$@" --community "$COMMUNITY"; fi
+          node tools/build-site.mjs "$@"
+
+      - name: Check the published folder as a home would take it
+        run: node tools/check-site.mjs
+
+      - name: Hand the published folder to the job that pushes it
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: published
+          path: out/site
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: push the published folder to its branch
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the main branch, for its script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Fetch the published folder the build job made
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: published
+          path: built
+
+      # The token is the job's own, which GitHub makes for this run and ends
+      # with it; it reaches git as a header for this one push.
+      - name: Push it to the branch published
+        env:
+          TOKEN: ${{ github.token }}
+          REMOTE: ${{ github.server_url }}/${{ github.repository }}
+          FROM: ${{ needs.build.outputs.from }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          basic=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          GIT_CONFIG_COUNT=1 \
+            GIT_CONFIG_KEY_0="http.$REMOTE/.extraheader" \
+            GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $basic" \
+            sh tools/publish-branch.sh built "$REMOTE" "$FROM"

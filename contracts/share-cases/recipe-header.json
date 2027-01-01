@@ -1,0 +1,63 @@
+{
+  "format": 1,
+  "type": "recipe",
+  "id": "tell_service",
+  "name": "Tell a web service",
+  "blanks": [
+    {
+      "id": "light",
+      "title": "Which light",
+      "type": "part",
+      "capability": "onoff"
+    },
+    {
+      "id": "service",
+      "title": "Which web service",
+      "type": "part",
+      "capability": "web_request"
+    }
+  ],
+  "rule": {
+    "format": 1,
+    "type": "rule",
+    "id": "tell_service",
+    "name": "Tell a web service",
+    "enabled": true,
+    "when": [
+      {
+        "id": "dusk",
+        "kind": "sun",
+        "event": "sunset"
+      }
+    ],
+    "then": [
+      {
+        "id": "on",
+        "do": "command",
+        "target": {
+          "blank": "light"
+        },
+        "capability": "onoff",
+        "command": "turn_on"
+      },
+      {
+        "id": "post",
+        "do": "web_request",
+        "service": {
+          "blank": "service"
+        },
+        "method": "POST",
+        "headers": [
+          {
+            "name": "X-Key",
+            "value": [
+              {
+                "text": "abc"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

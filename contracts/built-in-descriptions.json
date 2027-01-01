@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "about": "The ids of the descriptions built into HomeSM, made by tools/pin-contracts.mjs. Only the project's own items carry one of them. Do not edit it by hand.",
+  "ids": [
+    "eastron.sdm120_modbus",
+    "tasmota.am2301_sensor_mqtt",
+    "tasmota.plug_with_energy_http"
+  ]
+}

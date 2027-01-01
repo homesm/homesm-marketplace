@@ -1,0 +1,17 @@
+# A Zigbee leak sensor with its cluster and attribute in hex, as a manual gives them: the rule takes them, and the protocol is not open.
+format: 1
+id: acme.leak_hex
+maker: Acme
+model: Leak One
+protocol: zigbee
+kind: leak_sensor
+match:
+  - {zigbee_manufacturer: ACME, zigbee_model: leak.one}
+parts:
+  - id: main
+    zigbee_endpoint: 1
+    capabilities:
+      - capability: water_leak
+        values:
+          leak:
+            zigbee: {cluster: 0x0500, attribute: 0x0002, bit: 0}

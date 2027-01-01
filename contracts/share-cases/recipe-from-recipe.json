@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "type": "recipe",
+  "id": "made_from",
+  "name": "Made from a recipe",
+  "blanks": [
+    {
+      "id": "light",
+      "title": "Which light",
+      "type": "part",
+      "capability": "onoff"
+    }
+  ],
+  "rule": {
+    "format": 1,
+    "type": "rule",
+    "id": "made_from",
+    "name": "Made from a recipe",
+    "enabled": true,
+    "when": [
+      {
+        "id": "dusk",
+        "kind": "sun",
+        "event": "sunset"
+      }
+    ],
+    "then": [
+      {
+        "id": "on",
+        "do": "command",
+        "target": {
+          "blank": "light"
+        },
+        "capability": "onoff",
+        "command": "turn_on"
+      }
+    ],
+    "recipe": "motion_light"
+  }
+}

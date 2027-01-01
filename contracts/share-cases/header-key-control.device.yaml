@@ -1,0 +1,22 @@
+# The header's key holds a tab, a control character a header cannot carry.
+format: 1
+id: acme.plug_tab_key
+maker: Acme
+model: Plug One
+protocol: http
+kind: plug
+settings:
+  host: {type: string, format: hostname, title: Address of the plug}
+  api_key: {type: string, format: password, title: API key}
+connection:
+  http: {base: "https://{host}", auth: header, header: Authorization, key: "Token\t{api_key}"}
+polls:
+  - id: state
+    every: PT60S
+    http: {method: GET, path: /status}
+parts:
+  - id: main
+    capabilities:
+      - capability: onoff
+        values:
+          "on": {http: {poll: state, pointer: /on}}

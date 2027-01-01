@@ -1,0 +1,153 @@
+# The robot, every six hours: it looks at each linked app's repository for a
+# new release, checks it and takes it, and at each author for the login they
+# have now. The project's own apps are linked by apps.json, everyone else's by
+# a form. An app whose repository or owner became another one gets no update
+# until a maintainer has looked: the run's log ends with those that wait, and
+# their threads say so.
+#
+# The jobs are those of the workflow `share`, for the same reason: what reads
+# a stranger's release may only read, and what may write runs git and GitHub's
+# command line alone.
+#
+# A maintainer starts it by hand
+# - with `resume`, to let the updates of one app go on: its owner is the same
+#   account, and made the repository anew;
+# - with `remove`, to take one item or app out of the Marketplace. Its id
+#   stays its author's. What is harmful is blocked instead (blocked.json).
+#
+# Every command in it is run by the tools' tests against a stand-in for GitHub
+# (tools/local-marketplace.mjs).
+name: releases
+
+on:
+  schedule:
+    - cron: '17 3,9,15,21 * * *'
+  workflow_dispatch:
+    inputs:
+      resume:
+        description: 'Let the updates of this app go on: <owner>.<name>'
+        required: false
+        type: string
+      remove:
+        description: 'Take this item or app out: <login>.<name>'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: releases
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  look:
+    name: look at the apps and their authors
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      act: ${{ steps.robot.outputs.act }}
+      changed: ${{ steps.robot.outputs.changed }}
+    steps:
+      - name: Check out the main branch, whose tools run
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Fetch what the community shared, as data
+        id: community
+        env:
+          REMOTE: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          fetched=0
+          sh tools/fetch-published.sh "$REMOTE" "$RUNNER_TEMP/community" community || fetched=$?
+          case "$fetched" in
+            0) echo "folder=$RUNNER_TEMP/community" >> "$GITHUB_OUTPUT" ;;
+            3) echo "Nothing was shared yet" ;;
+            *) exit 1 ;;
+          esac
+
+      - name: Install Node.js 24
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Install the two packages of the lock file, without their scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Look at the apps and their authors
+        id: robot
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          COMMUNITY: ${{ steps.community.outputs.folder }}
+          RESUME: ${{ inputs.resume }}
+          REMOVE: ${{ inputs.remove }}
+        run: |
+          set -- releases --out out/robot --github-output "$GITHUB_OUTPUT"
+          if [ -n "$COMMUNITY" ]; then set -- "$@" --community "$COMMUNITY"; fi
+          if [ -n "$RESUME" ]; then set -- "$@" --resume "$RESUME"; fi
+          if [ -n "$REMOVE" ]; then set -- "$@" --remove "$REMOVE"; fi
+          node tools/robot.mjs "$@"
+
+      - name: Hand on what is to be done
+        if: steps.robot.outputs.act == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: robot
+          path: out/robot
+          if-no-files-found: error
+          retention-days: 7
+
+  add:
+    name: write it down and answer
+    needs: look
+    if: github.ref == 'refs/heads/main' && needs.look.outputs.act == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - name: Check out the main branch, for its two scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Fetch what is to be done
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: robot
+          path: robot
+
+      - name: Write it to the branch community
+        if: needs.look.outputs.changed == 'true'
+        env:
+          TOKEN: ${{ github.token }}
+          REMOTE: ${{ github.server_url }}/${{ github.repository }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          basic=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          GIT_CONFIG_COUNT=1 \
+            GIT_CONFIG_KEY_0="http.$REMOTE/.extraheader" \
+            GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $basic" \
+            sh tools/publish-community.sh robot "$REMOTE" community
+
+      - name: Answer in the forms' threads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: sh tools/answer.sh robot
+
+  publish:
+    name: publish
+    needs: [look, add]
+    if: github.ref == 'refs/heads/main' && needs.look.outputs.changed == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/publish.yml

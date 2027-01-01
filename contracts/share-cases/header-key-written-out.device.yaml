@@ -1,0 +1,24 @@
+# The key of the header sign-in written out in the file.
+format: 1
+id: acme.plug_fixed_key
+maker: Acme
+model: Plug One
+protocol: http
+kind: plug
+settings:
+  host: {type: string, format: hostname, title: Address of the plug}
+connection:
+  http: {base: "https://{host}", auth: header, header: X-Api-Key, key: "Token 8f2b1c"}
+polls:
+  - id: state
+    every: PT30S
+    http: {method: GET, path: /status}
+parts:
+  - id: main
+    capabilities:
+      - capability: onoff
+        values:
+          "on": {http: {poll: state, pointer: /on}}
+        commands:
+          turn_on:
+            http: {method: GET, path: "/relay?on=1"}

@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "type": "recipe",
+  "id": "fixed_service",
+  "name": "A fixed web service",
+  "blanks": [
+    {
+      "id": "light",
+      "title": "Which light",
+      "type": "part",
+      "capability": "onoff"
+    }
+  ],
+  "rule": {
+    "format": 1,
+    "type": "rule",
+    "id": "fixed_service",
+    "name": "A fixed web service",
+    "enabled": true,
+    "when": [
+      {
+        "id": "dusk",
+        "kind": "sun",
+        "event": "sunset"
+      }
+    ],
+    "then": [
+      {
+        "id": "on",
+        "do": "command",
+        "target": {
+          "blank": "light"
+        },
+        "capability": "onoff",
+        "command": "turn_on"
+      },
+      {
+        "id": "post",
+        "do": "web_request",
+        "service": {
+          "device": "d_web_1",
+          "part": "main"
+        },
+        "method": "POST"
+      }
+    ]
+  }
+}

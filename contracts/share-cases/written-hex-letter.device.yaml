@@ -1,0 +1,17 @@
+# An address written 0x1G: G is no hex digit, so it is a text that begins with a digit, which needs quotes.
+format: 1
+id: acme.meter_letter_hex
+maker: Acme
+model: Meter
+protocol: modbus
+kind: power_meter
+settings:
+  host: {type: string, title: Address of the gateway}
+connection:
+  modbus: {host: "{host}", unit: 1}
+parts:
+  - id: main
+    capabilities:
+      - capability: power_measurement
+        values:
+          power: {modbus: {table: input_register, address: 0x1G, type: f32, every: PT10S}}

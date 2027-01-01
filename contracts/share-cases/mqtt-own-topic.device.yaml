@@ -1,0 +1,19 @@
+format: 1
+id: acme.mqtt_switch
+maker: Acme
+model: Switch
+protocol: mqtt
+kind: plug
+settings:
+  topic: {type: string, title: Device topic}
+connection:
+  mqtt:
+    base_topic: "stat/{topic}"
+parts:
+  - id: main
+    capabilities:
+      - capability: onoff
+        values:
+          "on": {mqtt: {topic: POWER, map: [{device: "ON", value: true}, {device: "OFF", value: false}]}}
+        commands:
+          turn_on: {mqtt: {topic: "/cmnd/{topic}/POWER", payload: "ON"}}

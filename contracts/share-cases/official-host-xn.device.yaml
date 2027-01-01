@@ -1,0 +1,19 @@
+# An Official item's host written out: a label that begins with xn--.
+format: 1
+id: acme.plug_cloud_xn
+maker: Acme
+model: Plug One
+protocol: http
+kind: plug
+connection:
+  http: {base: "https://xn--80ak6aa92e.com"}
+polls:
+  - id: state
+    every: PT60S
+    http: {method: GET, path: /status}
+parts:
+  - id: main
+    capabilities:
+      - capability: onoff
+        values:
+          "on": {http: {poll: state, pointer: /on}}

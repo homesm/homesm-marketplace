@@ -1,0 +1,27 @@
+# One entry of match for two ways of finding: Zigbee and mDNS.
+format: 1
+id: acme.plug_one
+maker: Acme
+model: Plug One
+protocol: http
+kind: plug
+match:
+  - {zigbee_model: plug.one, mdns_service: _acme-plug._tcp}
+settings:
+  host: {type: string, format: hostname, title: Address of the plug}
+  password: {type: string, format: password, title: Web password}
+connection:
+  http: {base: "http://{host}", auth: basic, user: admin, password: "{password}"}
+polls:
+  - id: state
+    every: PT30S
+    http: {method: GET, path: /status}
+parts:
+  - id: main
+    capabilities:
+      - capability: onoff
+        values:
+          "on": {http: {poll: state, pointer: /on}}
+        commands:
+          turn_on:
+            http: {method: GET, path: "/relay?on=1"}

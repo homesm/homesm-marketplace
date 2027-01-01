@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "type": "page",
+  "id": "p",
+  "name": "A page",
+  "blanks": [
+    {
+      "id": "room",
+      "type": "device",
+      "name": "The room",
+      "kind": "climate_sensor"
+    }
+  ],
+  "cards": [
+    {
+      "type": "device",
+      "device": {
+        "blank": "room"
+      }
+    },
+    {
+      "type": "device",
+      "size": "wide",
+      "device": {
+        "blank": "room"
+      }
+    }
+  ]
+}

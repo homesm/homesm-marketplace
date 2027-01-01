@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "about": "Service types of mDNS (DNS-SD) for device descriptions (docs/contracts/device-descriptions.md, \"Finding a device on the network\"). generic: types that many kinds of device announce; an mDNS entry of a description's match takes one only narrowed by mdns_name or mdns_txt, in every description. modules: the types HomeSM's own modules find their devices by, by module; a description from the marketplace names none of them. named: the devices a module of HomeSM finds by a generic type and the start of the instance's name, compared without case; a description from the marketplace looks for none of them. The module for described devices reads this file, and the marketplace's check a pinned copy of it.",
+  "generic": [
+    "_afpovertcp._tcp",
+    "_airplay._tcp",
+    "_arduino._tcp",
+    "_coap._udp",
+    "_device-info._tcp",
+    "_hap._tcp",
+    "_http._tcp",
+    "_https._tcp",
+    "_mqtt._tcp",
+    "_printer._tcp",
+    "_raop._tcp",
+    "_sftp-ssh._tcp",
+    "_smb._tcp",
+    "_spotify-connect._tcp",
+    "_ssh._tcp",
+    "_workstation._tcp"
+  ],
+  "modules": {
+    "cast": ["_googlecast._tcp"],
+    "esphome": ["_esphomelib._tcp"],
+    "hue": ["_hue._tcp"],
+    "matter": ["_matter._tcp", "_matterc._udp"],
+    "p1": ["_hwenergy._tcp", "_homewizard._tcp"],
+    "printer": ["_ipp._tcp", "_ipps._tcp"],
+    "servers": ["_nut._tcp"],
+    "shelly": ["_shelly._tcp"],
+    "smlight": ["_slzb-06._tcp", "_smhub._tcp"],
+    "thread": ["_meshcop._udp"],
+    "tv": ["_androidtvremote2._tcp"],
+    "wled": ["_wled._tcp"]
+  },
+  "named": {
+    "shelly": [{ "service": "_http._tcp", "prefix": "shelly" }],
+    "tasmota": [{ "service": "_http._tcp", "prefix": "tasmota" }]
+  }
+}

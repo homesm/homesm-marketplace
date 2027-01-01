@@ -1,0 +1,23 @@
+<!doctype html>
+<script type="application/json" id="card">
+{
+  "format": 1,
+  "interface": 1,
+  "id": "lamp_wall",
+  "name": "Wall of lamps",
+  "sizes": [
+    "full"
+  ],
+  "devices": [
+    {
+      "id": "lamps",
+      "name": "Lamps",
+      "capability": "onoff",
+      "many": true
+    }
+  ],
+  "controls": true
+}
+</script>
+<p id="v"></p>
+<script>homesm.show((s) => (document.getElementById("v").textContent = s.devices.value?.name ?? ""));</script>

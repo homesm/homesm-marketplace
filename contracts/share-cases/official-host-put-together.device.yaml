@@ -1,0 +1,21 @@
+# An Official item's description whose host is put together from a setting and fixed text.
+format: 1
+id: acme.plug_cloud_joined
+maker: Acme
+model: Plug One
+protocol: http
+kind: plug
+settings:
+  account: {type: string, title: Account name}
+connection:
+  http: {base: "https://{account}.example.com/v1"}
+polls:
+  - id: state
+    every: PT60S
+    http: {method: GET, path: /status}
+parts:
+  - id: main
+    capabilities:
+      - capability: onoff
+        values:
+          "on": {http: {poll: state, pointer: /on}}

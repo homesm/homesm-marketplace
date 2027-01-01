@@ -1,0 +1,17 @@
+# An address written +12: a number with + is not in plain digits.
+format: 1
+id: acme.meter_plus
+maker: Acme
+model: Meter
+protocol: modbus
+kind: power_meter
+settings:
+  host: {type: string, title: Address of the gateway}
+connection:
+  modbus: {host: "{host}", unit: 1}
+parts:
+  - id: main
+    capabilities:
+      - capability: power_measurement
+        values:
+          power: {modbus: {table: input_register, address: +12, type: f32, every: PT10S}}

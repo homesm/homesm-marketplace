@@ -1,0 +1,21 @@
+# Official: an mDNS entry in a description that writes its host out, which has no setting for a found address.
+format: 1
+id: acme.plug_cloud_found
+maker: Acme
+model: Plug One
+protocol: http
+kind: plug
+match:
+  - {mdns_service: _acme-plug._tcp, mdns_name: "^acme-plug-[0-9a-f]{6}$"}
+connection:
+  http: {base: "https://api.example.com/v1"}
+polls:
+  - id: state
+    every: PT60S
+    http: {method: GET, path: /status}
+parts:
+  - id: main
+    capabilities:
+      - capability: onoff
+        values:
+          "on": {http: {poll: state, pointer: /on}}

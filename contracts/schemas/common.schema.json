@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://home-sm.com/contracts/common.schema.json",
+  "title": "Types shared by HomeSM's contracts",
+  "$defs": {
+    "id": {
+      "description": "A stable identifier: lower case, digits and underscore; may carry a short prefix such as d_ for a device.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "capability_id": {
+      "type": "string",
+      "pattern": "^([a-z][a-z0-9_]*|vendor\\.[a-z0-9_]+\\.[a-z][a-z0-9_]*)$"
+    },
+    "duration": {
+      "description": "An ISO 8601 duration such as PT5M.",
+      "type": "string",
+      "pattern": "^P(?!$)(\\d+D)?(T(?=\\d)(\\d+H)?(\\d+M)?(\\d+(\\.\\d+)?S)?)?$"
+    },
+    "time_of_day": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?$" },
+    "instant": { "description": "Milliseconds since 1970-01-01 UTC.", "type": "integer", "minimum": 0 },
+    "quality": {
+      "description": "How much a value can be trusted: fresh (recently reported), stale (older than the device's reporting interval), unknown (never reported since start), unavailable (the device cannot be reached).",
+      "enum": ["fresh", "stale", "unknown", "unavailable"]
+    },
+    "color": {
+      "description": "A colour. Exactly one form: CIE 1931 xy, hue and saturation, or sRGB.",
+      "type": "object",
+      "oneOf": [
+        { "required": ["xy"] },
+        { "required": ["hs"] },
+        { "required": ["rgb"] }
+      ],
+      "properties": {
+        "xy": { "type": "array", "prefixItems": [ { "type": "number", "minimum": 0, "maximum": 1 }, { "type": "number", "minimum": 0, "maximum": 1 } ], "items": false, "minItems": 2 },
+        "hs": { "type": "array", "prefixItems": [ { "type": "number", "minimum": 0, "maximum": 360 }, { "type": "number", "minimum": 0, "maximum": 100 } ], "items": false, "minItems": 2 },
+        "rgb": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+      },
+      "additionalProperties": false
+    },
+    "data": {
+      "description": "A typed value as it travels in contracts.",
+      "oneOf": [
+        { "type": "boolean" },
+        { "type": "number" },
+        { "type": "string" },
+        { "$ref": "#/$defs/color" },
+        { "type": "null" }
+      ]
+    },
+    "cause": {
+      "description": "Who or what caused a change or a command: a person, a rule, a module, the system; and what led to it.",
+      "type": "object",
+      "required": ["by"],
+      "additionalProperties": false,
+      "properties": {
+        "by": { "enum": ["person", "rule", "routine", "scene", "module", "system", "device"] },
+        "id": { "type": "string" },
+        "parent": { "type": "string", "description": "What led to this one: the run of a rule, routine or scene (op_run_...); the notification a person answered; the connection for an AI assistant (t_...) a person's command came through; the calibration by switching (cal_...) a person started." }
+      }
+    },
+    "outcome": {
+      "description": "How a command ended: confirmed by the device, sent without confirmation, stored (a calendar write held durably by its module and delivered later), failed, or unknown.",
+      "enum": ["confirmed", "sent", "stored", "failed", "unknown"]
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "type": "recipe",
+  "id": "then_routine",
+  "name": "Then a routine",
+  "blanks": [
+    {
+      "id": "light",
+      "title": "Which light",
+      "type": "part",
+      "capability": "onoff"
+    }
+  ],
+  "rule": {
+    "format": 1,
+    "type": "rule",
+    "id": "then_routine",
+    "name": "Then a routine",
+    "enabled": true,
+    "when": [
+      {
+        "id": "dusk",
+        "kind": "sun",
+        "event": "sunset"
+      }
+    ],
+    "then": [
+      {
+        "id": "on",
+        "do": "command",
+        "target": {
+          "blank": "light"
+        },
+        "capability": "onoff",
+        "command": "turn_on"
+      },
+      {
+        "id": "more",
+        "do": "run_routine",
+        "routine": "evening"
+      }
+    ]
+  }
+}

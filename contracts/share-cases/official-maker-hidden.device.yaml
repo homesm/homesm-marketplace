@@ -1,0 +1,19 @@
+# Official: a maker that holds a character which changes the direction of what is read.
+format: 1
+id: acme.plug_hidden
+maker: "Ac‮me"
+model: Plug One
+protocol: http
+kind: plug
+connection:
+  http: {base: "https://api.example.com/v1"}
+polls:
+  - id: state
+    every: PT60S
+    http: {method: GET, path: /status}
+parts:
+  - id: main
+    capabilities:
+      - capability: onoff
+        values:
+          "on": {http: {poll: state, pointer: /on}}

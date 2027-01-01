@@ -1,0 +1,17 @@
+# The connection's transport written in a flow mapping with no colon: an empty value.
+format: 1
+id: acme.meter_flow_empty
+maker: Acme
+model: Meter
+protocol: modbus
+kind: power_meter
+settings:
+  host: {type: string, title: Address of the gateway}
+connection:
+  modbus: {host: "{host}", unit: 1, transport}
+parts:
+  - id: main
+    capabilities:
+      - capability: power_measurement
+        values:
+          power: {modbus: {table: input_register, address: 12, type: f32, every: PT10S}}

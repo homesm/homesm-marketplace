@@ -1,0 +1,372 @@
+{
+  "format": 1,
+  "type": "page",
+  "id": "every_card",
+  "name": "Every card",
+  "summary": "One card of each type that can be shared.",
+  "icon": "cards",
+  "blanks": [
+    {
+      "id": "lamp",
+      "type": "device",
+      "name": "A lamp",
+      "kind": "light"
+    },
+    {
+      "id": "room",
+      "type": "device",
+      "name": "The room",
+      "kind": "climate_sensor"
+    },
+    {
+      "id": "heating",
+      "type": "device",
+      "name": "The heating",
+      "kind": "thermostat"
+    },
+    {
+      "id": "music",
+      "type": "device",
+      "name": "A speaker",
+      "kind": "speaker"
+    },
+    {
+      "id": "weather",
+      "type": "device",
+      "name": "The weather"
+    },
+    {
+      "id": "list",
+      "type": "device",
+      "name": "A list"
+    },
+    {
+      "id": "camera",
+      "type": "device",
+      "name": "A camera",
+      "kind": "camera"
+    },
+    {
+      "id": "place",
+      "type": "place",
+      "name": "A room"
+    },
+    {
+      "id": "routine",
+      "type": "routine",
+      "name": "A routine"
+    },
+    {
+      "id": "scene",
+      "type": "scene",
+      "name": "A scene"
+    }
+  ],
+  "cards": [
+    {
+      "type": "device",
+      "size": "wide",
+      "name": "Lamp",
+      "device": {
+        "blank": "lamp"
+      },
+      "options": {
+        "show": [
+          {
+            "capability": "onoff",
+            "value": "on"
+          },
+          {
+            "capability": "temperature_measurement",
+            "value": "temperature",
+            "total": "today"
+          }
+        ],
+        "controls": false
+      },
+      "when": {
+        "all": [
+          {
+            "people": "someone_home"
+          },
+          {
+            "any": [
+              {
+                "sun": "down"
+              },
+              {
+                "mode": "night"
+              }
+            ]
+          },
+          {
+            "screen": "panel"
+          },
+          {
+            "value": {
+              "device": {
+                "blank": "lamp"
+              },
+              "capability": "onoff",
+              "value": "on",
+              "equals": true
+            }
+          }
+        ]
+      },
+      "tap": {
+        "action": "switch"
+      },
+      "hold": {
+        "action": "run",
+        "routine": {
+          "blank": "routine"
+        }
+      }
+    },
+    {
+      "type": "room",
+      "place": {
+        "blank": "place"
+      },
+      "options": {
+        "show": [
+          "temperature",
+          "open"
+        ]
+      },
+      "tap": {
+        "action": "run",
+        "scene": {
+          "blank": "scene"
+        }
+      }
+    },
+    {
+      "type": "group",
+      "place": {
+        "blank": "place"
+      },
+      "options": {
+        "kind": "light"
+      }
+    },
+    {
+      "type": "graph",
+      "size": "large",
+      "device": {
+        "blank": "room"
+      },
+      "options": {
+        "capability": "temperature_measurement",
+        "value": "temperature",
+        "period": "P7D",
+        "more": [
+          {
+            "device": {
+              "blank": "heating"
+            },
+            "capability": "temperature_measurement",
+            "value": "temperature"
+          }
+        ]
+      }
+    },
+    {
+      "type": "gauge",
+      "device": {
+        "blank": "room"
+      },
+      "options": {
+        "capability": "temperature_measurement",
+        "value": "temperature",
+        "min": -10.5,
+        "max": 40
+      }
+    },
+    {
+      "type": "forecast",
+      "device": {
+        "blank": "weather"
+      },
+      "options": {
+        "view": "days",
+        "count": 5
+      }
+    },
+    {
+      "type": "button",
+      "options": {
+        "routine": {
+          "blank": "routine"
+        }
+      }
+    },
+    {
+      "type": "button",
+      "options": {
+        "scene": {
+          "blank": "scene"
+        }
+      }
+    },
+    {
+      "type": "media",
+      "device": {
+        "blank": "music"
+      },
+      "options": {
+        "volume": true
+      }
+    },
+    {
+      "type": "thermostat",
+      "device": {
+        "blank": "heating"
+      },
+      "options": {
+        "modes": false
+      }
+    },
+    {
+      "type": "list",
+      "device": {
+        "blank": "list"
+      },
+      "options": {
+        "items": 8
+      }
+    },
+    {
+      "type": "chores",
+      "device": {
+        "blank": "list"
+      }
+    },
+    {
+      "type": "text",
+      "options": {
+        "text": "Küche\n和室",
+        "style": "note"
+      }
+    },
+    {
+      "type": "energy"
+    },
+    {
+      "type": "energy",
+      "device": {
+        "blank": "lamp"
+      }
+    },
+    {
+      "type": "clock",
+      "options": {
+        "zones": [
+          {
+            "zone": "home"
+          },
+          {
+            "zone": "Europe/London",
+            "label": "LDN"
+          }
+        ],
+        "date": true,
+        "seconds": false,
+        "offsets": true
+      }
+    },
+    {
+      "type": "activity",
+      "place": {
+        "blank": "place"
+      },
+      "options": {
+        "items": 5
+      }
+    },
+    {
+      "type": "filter",
+      "options": {
+        "kind": "lock",
+        "state": "battery",
+        "below": 20
+      },
+      "tap": {
+        "action": "open"
+      }
+    },
+    {
+      "type": "today",
+      "options": {
+        "items": 5
+      }
+    },
+    {
+      "type": "radar",
+      "size": "large"
+    },
+    {
+      "type": "map"
+    },
+    {
+      "type": "agenda",
+      "options": {
+        "days": 2,
+        "items": 6
+      },
+      "when": {
+        "time": {
+          "from": "06:00",
+          "to": "10:00",
+          "days": [
+            "mon",
+            "fri"
+          ]
+        }
+      }
+    },
+    {
+      "type": "camera",
+      "device": {
+        "blank": "camera"
+      }
+    },
+    {
+      "type": "plan",
+      "size": "full"
+    },
+    {
+      "type": "web",
+      "options": {
+        "url": "https://example.org/board?view=week#now"
+      }
+    },
+    {
+      "type": "marketplace",
+      "options": {
+        "item": "ann-example.big_dial",
+        "devices": {
+          "device": [
+            {
+              "blank": "room"
+            }
+          ],
+          "place": [
+            {
+              "blank": "lamp"
+            },
+            {
+              "blank": "heating"
+            }
+          ]
+        },
+        "settings": {
+          "routine": "words",
+          "warm": true,
+          "top": 1.5
+        }
+      }
+    }
+  ]
+}

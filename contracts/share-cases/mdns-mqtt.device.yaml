@@ -1,0 +1,19 @@
+# An mDNS entry in an MQTT description: a found address fills the one setting that is the whole host, which an MQTT description has not.
+format: 1
+id: acme.sensor_one
+maker: Acme
+model: Sensor One
+protocol: mqtt
+kind: sensor
+match:
+  - {mdns_service: _acme-sensor._tcp, mdns_name: "^acme-sensor-[0-9a-f]{6}$"}
+settings:
+  topic: {type: string, title: Topic of the sensor}
+connection:
+  mqtt: {base_topic: "acme/{topic}"}
+parts:
+  - id: main
+    capabilities:
+      - capability: temperature
+        values:
+          temperature: {mqtt: {topic: "acme/{topic}/temperature"}}

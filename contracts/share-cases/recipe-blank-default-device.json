@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "type": "recipe",
+  "id": "level_default",
+  "name": "A level by default",
+  "blanks": [
+    {
+      "id": "light",
+      "title": "Which light",
+      "type": "part",
+      "capability": "onoff"
+    },
+    {
+      "id": "level",
+      "title": "How bright",
+      "type": "number",
+      "unit": "percent",
+      "default": {
+        "value": {
+          "device": "d_kitchen",
+          "part": "main",
+          "capability": "level",
+          "value": "level"
+        }
+      }
+    }
+  ],
+  "rule": {
+    "format": 1,
+    "type": "rule",
+    "id": "level_default",
+    "name": "A level by default",
+    "enabled": true,
+    "when": [
+      {
+        "id": "dusk",
+        "kind": "sun",
+        "event": "sunset"
+      }
+    ],
+    "then": [
+      {
+        "id": "on",
+        "do": "command",
+        "target": {
+          "blank": "light"
+        },
+        "capability": "onoff",
+        "command": "turn_on"
+      }
+    ],
+    "if": {
+      "op": "gt",
+      "args": [
+        {
+          "blank": "level"
+        },
+        {
+          "number": 10,
+          "unit": "percent"
+        }
+      ]
+    }
+  }
+}

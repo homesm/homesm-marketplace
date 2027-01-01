@@ -1,0 +1,1860 @@
+{
+  "format": 1,
+  "about": "The shared cases of the Share check (docs/contracts/marketplace.md, \"Sharing from the app\"): each file and its verdict, accepted or refused with its codes. The home's check and the marketplace's check both run every case. A case is a community item's file unless its label is \"official\": then it is checked as an Official item's, as a home reads a description from the marketplace and as the marketplace's check takes one in an item of homesm. A case that the rule of how a value is written refuses (docs/contracts/device-descriptions.md, \"How a value is written\") lists under \"rule\" each value it refuses, in the order of the file: its place as a JSON pointer, its line and its sentence (quotes, digits, property or text). The home, the marketplace's check and the description editor each say exactly these.",
+  "cases": [
+    {
+      "file": "plug-ok.device.yaml",
+      "about": "An address the person enters, and a password in the sign-in to it.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "command-path-setting.device.yaml",
+      "about": "A setting that is not of the password type in a command's path, as the contract allows.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "host-written-out.device.yaml",
+      "about": "A host the description writes out.",
+      "verdict": "refused",
+      "codes": [
+        "host_written_out"
+      ]
+    },
+    {
+      "file": "this-machine.device.yaml",
+      "about": "This machine's loopback address.",
+      "verdict": "refused",
+      "codes": [
+        "this_machine"
+      ]
+    },
+    {
+      "file": "put-together.device.yaml",
+      "about": "An address made of a setting and other text.",
+      "verdict": "refused",
+      "codes": [
+        "address_put_together"
+      ]
+    },
+    {
+      "file": "modbus-put-together.device.yaml",
+      "about": "A Modbus host made of a setting and other text.",
+      "verdict": "refused",
+      "codes": [
+        "address_put_together"
+      ]
+    },
+    {
+      "file": "address-default.device.yaml",
+      "about": "The address is a setting with a default.",
+      "verdict": "refused",
+      "codes": [
+        "address_not_entered"
+      ]
+    },
+    {
+      "file": "port-password.device.yaml",
+      "about": "The port is a setting of the password type: it is not a port, and the password would go in the address.",
+      "verdict": "refused",
+      "codes": [
+        "password_elsewhere",
+        "port_not_allowed"
+      ]
+    },
+    {
+      "file": "password-in-path.device.yaml",
+      "about": "A password in a request's path, not in the sign-in.",
+      "verdict": "refused",
+      "codes": [
+        "password_elsewhere"
+      ]
+    },
+    {
+      "file": "password-default.device.yaml",
+      "about": "A default on a setting of the password type.",
+      "verdict": "refused",
+      "codes": [
+        "password_default"
+      ]
+    },
+    {
+      "file": "reserved-maker.device.yaml",
+      "about": "A reserved word in the maker.",
+      "verdict": "refused",
+      "codes": [
+        "reserved_word"
+      ]
+    },
+    {
+      "file": "lookalike-title.device.yaml",
+      "about": "A Cyrillic letter in the title.",
+      "verdict": "refused",
+      "codes": [
+        "lookalike"
+      ]
+    },
+    {
+      "file": "long-title.device.yaml",
+      "about": "The item's name, from the title, is longer than 60 characters.",
+      "verdict": "refused",
+      "codes": [
+        "name_too_long"
+      ]
+    },
+    {
+      "file": "setting-title-long.device.yaml",
+      "about": "A setting's title longer than 60 characters.",
+      "verdict": "refused",
+      "codes": [
+        "setting_title_too_long"
+      ]
+    },
+    {
+      "file": "unknown-capability.device.yaml",
+      "about": "A capability the catalogue does not have.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "built-in-id.device.yaml",
+      "about": "The id of a description built into HomeSM.",
+      "verdict": "refused",
+      "codes": [
+        "built_in_id"
+      ]
+    },
+    {
+      "file": "mqtt-ok.device.yaml",
+      "about": "MQTT topics under a topic the person enters.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "mqtt-password.device.yaml",
+      "about": "A setting of the password type in an MQTT description.",
+      "verdict": "refused",
+      "codes": [
+        "password_elsewhere"
+      ]
+    },
+    {
+      "file": "mqtt-fixed-topic.device.yaml",
+      "about": "A topic of its own that no setting the person enters names.",
+      "verdict": "refused",
+      "codes": [
+        "topic_not_entered"
+      ]
+    },
+    {
+      "file": "mqtt-own-topic.device.yaml",
+      "about": "A topic of its own that a setting the person enters names as one whole level.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "modbus-ok.device.yaml",
+      "about": "A Modbus TCP meter at the address the person enters.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "modbus-written-out.device.yaml",
+      "about": "A Modbus host written out.",
+      "verdict": "refused",
+      "codes": [
+        "host_written_out"
+      ]
+    },
+    {
+      "file": "recipe-ok.json",
+      "about": "Every device is a blank.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "recipe-device.json",
+      "about": "A device of this home by its id.",
+      "verdict": "refused",
+      "codes": [
+        "names_device"
+      ]
+    },
+    {
+      "file": "recipe-person.json",
+      "about": "A notification to a person of this home.",
+      "verdict": "refused",
+      "codes": [
+        "names_person"
+      ]
+    },
+    {
+      "file": "recipe-everyone.json",
+      "about": "A notification to everyone names nobody.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "recipe-routine.json",
+      "about": "A routine of this home.",
+      "verdict": "refused",
+      "codes": [
+        "names_routine"
+      ]
+    },
+    {
+      "file": "recipe-scene.json",
+      "about": "A scene of this home.",
+      "verdict": "refused",
+      "codes": [
+        "names_scene"
+      ]
+    },
+    {
+      "file": "recipe-labels.json",
+      "about": "The rule's labels.",
+      "verdict": "refused",
+      "codes": [
+        "labels"
+      ]
+    },
+    {
+      "file": "recipe-place.json",
+      "about": "A place of this home.",
+      "verdict": "refused",
+      "codes": [
+        "names_place"
+      ]
+    },
+    {
+      "file": "recipe-header.json",
+      "about": "A web request with a header set.",
+      "verdict": "refused",
+      "codes": [
+        "web_request_header"
+      ]
+    },
+    {
+      "file": "recipe-service.json",
+      "about": "An online service of this home by its id.",
+      "verdict": "refused",
+      "codes": [
+        "names_service"
+      ]
+    },
+    {
+      "file": "recipe-reserved.json",
+      "about": "A reserved word in the recipe's name.",
+      "verdict": "refused",
+      "codes": [
+        "reserved_word"
+      ]
+    },
+    {
+      "file": "recipe-schema.json",
+      "about": "A capability the catalogue does not have.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "too-large.device.yaml",
+      "about": "A file larger than 60 KiB.",
+      "verdict": "refused",
+      "codes": [
+        "too_large"
+      ]
+    },
+    {
+      "file": "protocol-zigbee.device.yaml",
+      "about": "A Zigbee description: read by the Zigbee module, which takes none from the marketplace.",
+      "verdict": "refused",
+      "codes": [
+        "protocol_not_open"
+      ]
+    },
+    {
+      "file": "protocol-zigbee-hex.device.yaml",
+      "about": "A Zigbee description with its cluster and attribute in hex, as a manual gives them: the rule of how a value is written takes them, and the description is refused as protocol_not_open.",
+      "verdict": "refused",
+      "codes": [
+        "protocol_not_open"
+      ]
+    },
+    {
+      "file": "mqtt-wildcard.device.yaml",
+      "about": "A wildcard in the base topic.",
+      "verdict": "refused",
+      "codes": [
+        "topic_wildcard"
+      ]
+    },
+    {
+      "file": "setting-explanation-long.device.yaml",
+      "about": "A setting's explanation longer than 300 characters.",
+      "verdict": "refused",
+      "codes": [
+        "setting_explanation_too_long"
+      ]
+    },
+    {
+      "file": "port-too-big.device.yaml",
+      "about": "A port over 65535.",
+      "verdict": "refused",
+      "codes": [
+        "port_not_allowed"
+      ]
+    },
+    {
+      "file": "this-machine-mapped.device.yaml",
+      "about": "This machine's loopback address, mapped into IPv6 and written in hexadecimal.",
+      "verdict": "refused",
+      "codes": [
+        "password_elsewhere",
+        "this_machine"
+      ]
+    },
+    {
+      "file": "this-machine-long.device.yaml",
+      "about": "This machine's IPv6 loopback address written out in full.",
+      "verdict": "refused",
+      "codes": [
+        "password_elsewhere",
+        "this_machine"
+      ]
+    },
+    {
+      "file": "ipv6-written-out.device.yaml",
+      "about": "A link-local IPv6 address written out.",
+      "verdict": "refused",
+      "codes": [
+        "host_written_out",
+        "password_elsewhere"
+      ]
+    },
+    {
+      "file": "password-in-body.device.yaml",
+      "about": "A password in a command's body.",
+      "verdict": "refused",
+      "codes": [
+        "password_elsewhere"
+      ]
+    },
+    {
+      "file": "secret-written-out.device.yaml",
+      "about": "A password written out in the sign-in.",
+      "verdict": "refused",
+      "codes": [
+        "secret_written_out"
+      ]
+    },
+    {
+      "file": "token-written-out.device.yaml",
+      "about": "A bearer token written out.",
+      "verdict": "refused",
+      "codes": [
+        "secret_written_out"
+      ]
+    },
+    {
+      "file": "secret-setting-default.device.yaml",
+      "about": "The sign-in sends a setting of plain text that has a default.",
+      "verdict": "refused",
+      "codes": [
+        "secret_written_out"
+      ]
+    },
+    {
+      "file": "number-model.device.yaml",
+      "about": "A model written 1000: a number where a text belongs.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/model",
+          "line": 5,
+          "sentence": "text"
+        }
+      ]
+    },
+    {
+      "file": "date-model.device.yaml",
+      "about": "A model written 2021-03-04: a date begins with a digit and needs quotes.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/model",
+          "line": 5,
+          "sentence": "text"
+        }
+      ]
+    },
+    {
+      "file": "quoted-model.device.yaml",
+      "about": "A model of digits, quoted.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "written-underscore.device.yaml",
+      "about": "A model written 1_000: where only a text may stand, a text belongs there.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/model",
+          "line": 5,
+          "sentence": "text"
+        }
+      ]
+    },
+    {
+      "file": "written-tilde.device.yaml",
+      "about": "A model written ~, which is no text without quotes.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/model",
+          "line": 5,
+          "sentence": "text"
+        }
+      ]
+    },
+    {
+      "file": "written-yes.device.yaml",
+      "about": "A model written Yes, which is no text without quotes in any case.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/model",
+          "line": 5,
+          "sentence": "text"
+        }
+      ]
+    },
+    {
+      "file": "written-on.device.yaml",
+      "about": "A model written ON, which is no text without quotes in any case.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/model",
+          "line": 5,
+          "sentence": "text"
+        }
+      ]
+    },
+    {
+      "file": "written-null.device.yaml",
+      "about": "A model written Null, which is no text without quotes in any case.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/model",
+          "line": 5,
+          "sentence": "text"
+        }
+      ]
+    },
+    {
+      "file": "written-time.device.yaml",
+      "about": "A model written 12:30: a time begins with a digit and needs quotes.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/model",
+          "line": 5,
+          "sentence": "text"
+        }
+      ]
+    },
+    {
+      "file": "written-version.device.yaml",
+      "about": "A model written 1.2.3: a version begins with a digit and needs quotes.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/model",
+          "line": 5,
+          "sentence": "text"
+        }
+      ]
+    },
+    {
+      "file": "written-address.device.yaml",
+      "about": "A model written 192.168.1.5: an address begins with a digit and needs quotes.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/model",
+          "line": 5,
+          "sentence": "text"
+        }
+      ]
+    },
+    {
+      "file": "written-dash.device.yaml",
+      "about": "A model written -x: a text that begins with - needs quotes.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/model",
+          "line": 5,
+          "sentence": "text"
+        }
+      ]
+    },
+    {
+      "file": "written-plus.device.yaml",
+      "about": "An address written +12: a number with + is not in plain digits.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/parts/0/capabilities/0/values/power/modbus/address",
+          "line": 17,
+          "sentence": "digits"
+        }
+      ]
+    },
+    {
+      "file": "written-hex.device.yaml",
+      "about": "An address written 0x1F: a whole number in hex is a number.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "written-hex-upper.device.yaml",
+      "about": "An address written 0X1F: hex is written with a lower-case 0x.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/parts/0/capabilities/0/values/power/modbus/address",
+          "line": 17,
+          "sentence": "digits"
+        }
+      ]
+    },
+    {
+      "file": "written-hex-minus.device.yaml",
+      "about": "An address written -0x1F: hex has nothing before its 0x.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/parts/0/capabilities/0/values/power/modbus/address",
+          "line": 17,
+          "sentence": "digits"
+        }
+      ]
+    },
+    {
+      "file": "written-hex-alone.device.yaml",
+      "about": "An address written 0x with no digit: a text that begins with a digit, which needs quotes.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/parts/0/capabilities/0/values/power/modbus/address",
+          "line": 17,
+          "sentence": "quotes"
+        }
+      ]
+    },
+    {
+      "file": "written-hex-underscore.device.yaml",
+      "about": "An address written 0x1_F: hex holds no _.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/parts/0/capabilities/0/values/power/modbus/address",
+          "line": 17,
+          "sentence": "digits"
+        }
+      ]
+    },
+    {
+      "file": "written-hex-nine.device.yaml",
+      "about": "An address written 0x123456789: hex has eight digits at most.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/parts/0/capabilities/0/values/power/modbus/address",
+          "line": 17,
+          "sentence": "digits"
+        }
+      ]
+    },
+    {
+      "file": "written-hex-plus.device.yaml",
+      "about": "An address written +0x1F: hex has nothing before its 0x.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/parts/0/capabilities/0/values/power/modbus/address",
+          "line": 17,
+          "sentence": "digits"
+        }
+      ]
+    },
+    {
+      "file": "written-hex-letter.device.yaml",
+      "about": "An address written 0x1G: G is no hex digit, so it is a text that begins with a digit, which needs quotes.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/parts/0/capabilities/0/values/power/modbus/address",
+          "line": 17,
+          "sentence": "quotes"
+        }
+      ]
+    },
+    {
+      "file": "written-hex-scale.device.yaml",
+      "about": "A scale written 0x3E8, an offset 0x0 and a setting's minimum, maximum and default in hex: a whole number in hex is a number wherever a number may stand.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "written-3em.device.yaml",
+      "about": "A model written 3EM without quotes: where only a text may stand, a text belongs there.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/model",
+          "line": 5,
+          "sentence": "text"
+        }
+      ]
+    },
+    {
+      "file": "written-hex-firmware.device.yaml",
+      "about": "A firmware written 0x1F in a match: a number where only a text may stand.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/match/0/firmware",
+          "line": 9,
+          "sentence": "text"
+        }
+      ]
+    },
+    {
+      "file": "written-explicit-key.device.yaml",
+      "about": "The unit written as the value of an explicit key, the first of its mapping, 0o1: octal is not plain digits.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/connection/modbus/unit",
+          "line": 13,
+          "sentence": "digits"
+        }
+      ]
+    },
+    {
+      "file": "written-flow-no-colon.device.yaml",
+      "about": "A flow mapping's entry with no colon: its value is empty, outside a payload or a body.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/connection/modbus/transport",
+          "line": 11,
+          "sentence": "text"
+        }
+      ]
+    },
+    {
+      "file": "written-flow-lines.device.yaml",
+      "about": "A flow mapping over two lines, the unit 0o1 on the second: said at its own line.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/connection/modbus/unit",
+          "line": 12,
+          "sentence": "digits"
+        }
+      ]
+    },
+    {
+      "file": "written-empty-item.device.yaml",
+      "about": "A list's item left empty, outside a payload or a body.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/parts/0/capabilities/0/features/0",
+          "line": 19,
+          "sentence": "text"
+        }
+      ]
+    },
+    {
+      "file": "written-collection-key.device.yaml",
+      "about": "A key that is a mapping, its value 0o1: said at its mapping's place.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/connection",
+          "line": 12,
+          "sentence": "digits"
+        }
+      ]
+    },
+    {
+      "file": "written-txt-number.device.yaml",
+      "about": "A TXT value and a name written as plain numbers, where the schema takes a text.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/match/0/mdns_name",
+          "line": 9,
+          "sentence": "text"
+        },
+        {
+          "at": "/match/0/mdns_txt/ver",
+          "line": 9,
+          "sentence": "text"
+        }
+      ]
+    },
+    {
+      "file": "written-bom.device.yaml",
+      "about": "A file that begins with a byte order mark: read as without it.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "written-comment-only.device.yaml",
+      "about": "Only a comment: no description, which the reader or the schema refuses, not the rule.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "written-octal.device.yaml",
+      "about": "An address written 0o17: octal is not plain digits.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/parts/0/capabilities/0/values/power/modbus/address",
+          "line": 17,
+          "sentence": "digits"
+        }
+      ]
+    },
+    {
+      "file": "written-binary.device.yaml",
+      "about": "An address written 0b101: binary is not plain digits.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/parts/0/capabilities/0/values/power/modbus/address",
+          "line": 17,
+          "sentence": "digits"
+        }
+      ]
+    },
+    {
+      "file": "written-leading-zero.device.yaml",
+      "about": "An address written 010: a leading zero is not plain digits.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/parts/0/capabilities/0/values/power/modbus/address",
+          "line": 17,
+          "sentence": "digits"
+        }
+      ]
+    },
+    {
+      "file": "written-exponent.device.yaml",
+      "about": "A scale written 1e3: an exponent is not plain digits.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/parts/0/capabilities/0/values/power/modbus/scale",
+          "line": 17,
+          "sentence": "digits"
+        }
+      ]
+    },
+    {
+      "file": "written-dot-first.device.yaml",
+      "about": "A scale written .5: a number that begins with . is not plain digits.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/parts/0/capabilities/0/values/power/modbus/scale",
+          "line": 17,
+          "sentence": "digits"
+        }
+      ]
+    },
+    {
+      "file": "written-inf.device.yaml",
+      "about": "A scale written .inf, which is no number in plain digits.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/parts/0/capabilities/0/values/power/modbus/scale",
+          "line": 17,
+          "sentence": "digits"
+        }
+      ]
+    },
+    {
+      "file": "written-quoted-3em.device.yaml",
+      "about": "A model 3EM in quotes: a text.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "written-letter.device.yaml",
+      "about": "A model with a letter first: a text, whatever follows.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "written-minus-half.device.yaml",
+      "about": "An offset written -0.5: a number in plain decimal.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "written-zero.device.yaml",
+      "about": "An address written 0: a lone 0 is plain digits.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "written-true.device.yaml",
+      "about": "A truth written true.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "written-path.device.yaml",
+      "about": "A path written /relay?on=1 without quotes: a text, as / comes first.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "yes-truth.device.yaml",
+      "about": "A truth written as yes.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/parts/0/capabilities/0/values/kelvin/http/mireds",
+          "line": 21,
+          "sentence": "quotes"
+        }
+      ]
+    },
+    {
+      "file": "custom-tag.device.yaml",
+      "about": "A tag of the author's own on a value.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/model",
+          "line": 5,
+          "sentence": "property"
+        }
+      ]
+    },
+    {
+      "file": "empty-title.device.yaml",
+      "about": "A title with no value.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/title",
+          "line": 5,
+          "sentence": "text"
+        }
+      ]
+    },
+    {
+      "file": "alias.device.yaml",
+      "about": "An anchor and its alias: a description holds none.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/polls/0/every",
+          "line": 15,
+          "sentence": "property"
+        },
+        {
+          "at": "/polls/1/every",
+          "line": 18,
+          "sentence": "property"
+        }
+      ]
+    },
+    {
+      "file": "merge-key.device.yaml",
+      "about": "A merge key: a description holds none.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ],
+      "rule": [
+        {
+          "at": "/settings/host",
+          "line": 9,
+          "sentence": "property"
+        },
+        {
+          "at": "/settings/room",
+          "line": 11,
+          "sentence": "property"
+        },
+        {
+          "at": "/settings/room/<<",
+          "line": 11,
+          "sentence": "property"
+        }
+      ]
+    },
+    {
+      "file": "two-documents.device.yaml",
+      "about": "Two YAML documents in one file.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "duplicate-key.device.yaml",
+      "about": "A key written twice.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "block-notes.device.yaml",
+      "about": "Notes written as a literal block keep their line ends, which notes may not hold.",
+      "verdict": "refused",
+      "codes": [
+        "lookalike"
+      ]
+    },
+    {
+      "file": "folded-notes.device.yaml",
+      "about": "Notes written as a folded block with no last line end.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "recipe-zone.json",
+      "about": "A zone of this home.",
+      "verdict": "refused",
+      "codes": [
+        "names_zone"
+      ]
+    },
+    {
+      "file": "recipe-rule.json",
+      "about": "A rule of this home.",
+      "verdict": "refused",
+      "codes": [
+        "names_rule"
+      ]
+    },
+    {
+      "file": "recipe-webhook.json",
+      "about": "A webhook of this home.",
+      "verdict": "refused",
+      "codes": [
+        "names_webhook"
+      ]
+    },
+    {
+      "file": "recipe-from-recipe.json",
+      "about": "The recipe the rule was made from.",
+      "verdict": "refused",
+      "codes": [
+        "names_recipe"
+      ]
+    },
+    {
+      "file": "recipe-quiet-hours.json",
+      "about": "The rule's quiet hours.",
+      "verdict": "refused",
+      "codes": [
+        "quiet_hours"
+      ]
+    },
+    {
+      "file": "recipe-answers.json",
+      "about": "The answers this home gave to a recipe.",
+      "verdict": "refused",
+      "codes": [
+        "recipe_answers"
+      ]
+    },
+    {
+      "file": "recipe-lookalike.json",
+      "about": "A Cyrillic letter in the recipe's name.",
+      "verdict": "refused",
+      "codes": [
+        "lookalike"
+      ]
+    },
+    {
+      "file": "recipe-long-name.json",
+      "about": "The recipe's name is longer than 60 characters.",
+      "verdict": "refused",
+      "codes": [
+        "name_too_long"
+      ]
+    },
+    {
+      "file": "recipe-blank-default-person.json",
+      "about": "A blank's default names a person of this home.",
+      "verdict": "refused",
+      "codes": [
+        "names_person"
+      ]
+    },
+    {
+      "file": "recipe-blank-default-device.json",
+      "about": "A blank's default reads a device of this home.",
+      "verdict": "refused",
+      "codes": [
+        "names_device"
+      ]
+    },
+    {
+      "file": "leading-zeros.device.yaml",
+      "about": "An address of numbers with leading zeros, which neither check reads as an IPv4 address.",
+      "verdict": "refused",
+      "codes": [
+        "host_written_out"
+      ]
+    },
+    {
+      "file": "https-header-ok.device.yaml",
+      "about": "HTTPS to the address the person enters, and the key in a header to it.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "header-name-refused.device.yaml",
+      "about": "The header sign-in names Cookie, which is refused in any case.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "header-key-written-out.device.yaml",
+      "about": "The header's key holds no setting: it is written out.",
+      "verdict": "refused",
+      "codes": [
+        "secret_written_out"
+      ]
+    },
+    {
+      "file": "header-key-not-password.device.yaml",
+      "about": "The header's key is a plain text setting, which a form shows and a path could carry.",
+      "verdict": "refused",
+      "codes": [
+        "secret_written_out"
+      ]
+    },
+    {
+      "file": "header-key-in-path.device.yaml",
+      "about": "The key setting stands in a poll's path as well as in the header.",
+      "verdict": "refused",
+      "codes": [
+        "password_elsewhere"
+      ]
+    },
+    {
+      "file": "https-host-written-out.device.yaml",
+      "about": "A host the description writes out over HTTPS: refused in a community item as over HTTP.",
+      "verdict": "refused",
+      "codes": [
+        "host_written_out"
+      ]
+    },
+    {
+      "file": "header-key-control.device.yaml",
+      "about": "The header's key holds a tab: no control character is sent in a header.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "official-host-ok.device.yaml",
+      "label": "official",
+      "about": "Official: a host written out over HTTPS, a DNS name in lower case, no setting sent there.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "official-host-upper.device.yaml",
+      "label": "official",
+      "about": "Official: a host written out that is a host in capitals.",
+      "verdict": "refused",
+      "codes": [
+        "host_written_out"
+      ]
+    },
+    {
+      "file": "official-host-dot.device.yaml",
+      "label": "official",
+      "about": "Official: a host written out that is a host with a dot at its end.",
+      "verdict": "refused",
+      "codes": [
+        "host_written_out"
+      ]
+    },
+    {
+      "file": "official-host-ipv4.device.yaml",
+      "label": "official",
+      "about": "Official: a host written out that is an IPv4 address.",
+      "verdict": "refused",
+      "codes": [
+        "host_written_out"
+      ]
+    },
+    {
+      "file": "official-host-ipv6.device.yaml",
+      "label": "official",
+      "about": "Official: a host written out that is an IPv6 address.",
+      "verdict": "refused",
+      "codes": [
+        "host_written_out"
+      ]
+    },
+    {
+      "file": "official-host-xn.device.yaml",
+      "label": "official",
+      "about": "Official: a host written out that is a label that begins with xn--.",
+      "verdict": "refused",
+      "codes": [
+        "host_written_out"
+      ]
+    },
+    {
+      "file": "official-host-one-label.device.yaml",
+      "label": "official",
+      "about": "Official: a host written out that is a name of one label.",
+      "verdict": "refused",
+      "codes": [
+        "host_written_out"
+      ]
+    },
+    {
+      "file": "official-host-http.device.yaml",
+      "label": "official",
+      "about": "Official: a host written out that is plain http://.",
+      "verdict": "refused",
+      "codes": [
+        "host_written_out"
+      ]
+    },
+    {
+      "file": "official-host-setting-in-path.device.yaml",
+      "label": "official",
+      "about": "Official: a setting sent to a host written out, in a poll's query.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "official-host-port-setting.device.yaml",
+      "label": "official",
+      "about": "Official: a setting as the port of a host written out.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "official-host-put-together.device.yaml",
+      "label": "official",
+      "about": "Official: a host put together from a setting and fixed text, which every description refuses when it is read.",
+      "verdict": "refused",
+      "codes": [
+        "address_put_together"
+      ]
+    },
+    {
+      "file": "official-host-command.device.yaml",
+      "label": "official",
+      "about": "Official: a host written out and a command: a description that writes its host out only reads.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "mdns-ok.device.yaml",
+      "about": "Found on the network by a service type of its own and a name's pattern.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "mdns-generic-txt.device.yaml",
+      "about": "A generic service type (_https._tcp, which no module of HomeSM takes by a name) narrowed by its TXT entries.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "mdns-generic.device.yaml",
+      "about": "A generic service type, _http._tcp, narrowed by nothing: refused when it is read.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "mdns-mixed.device.yaml",
+      "about": "One entry of match for Zigbee and mDNS at once.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "mdns-name-loose.device.yaml",
+      "about": "A name's pattern not written anchored.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "mdns-module-service.device.yaml",
+      "about": "A service type a module of HomeSM finds its devices by (_shelly._tcp).",
+      "verdict": "refused",
+      "codes": [
+        "module_service"
+      ]
+    },
+    {
+      "file": "official-mdns-module-service.device.yaml",
+      "label": "official",
+      "about": "Official: a service type a module of HomeSM finds its devices by, as a home reads a description from the marketplace.",
+      "verdict": "refused",
+      "codes": [
+        "module_service"
+      ]
+    },
+    {
+      "file": "mdns-name-alternation.device.yaml",
+      "about": "A name's pattern written ^...|...$, each alternative anchored at one end only.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "mdns-generic-match-all.device.yaml",
+      "about": "A generic type with a name pattern that begins with no fixed characters.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "mdns-generic-txt-present.device.yaml",
+      "about": "A generic type with only * in mdns_txt.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "mdns-name-outside-subset.device.yaml",
+      "about": "A name pattern the module's pattern subset does not have.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "mdns-name-too-large.device.yaml",
+      "about": "A name pattern of more than 200 instructions.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "mdns-txt-key-upper.device.yaml",
+      "about": "A TXT key in upper case.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "mdns-too-many-entries.device.yaml",
+      "about": "More than 50 entries of match.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "mdns-mqtt.device.yaml",
+      "about": "An mDNS entry in an MQTT description.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "official-mdns-host-written-out.device.yaml",
+      "label": "official",
+      "about": "Official: an mDNS entry in a description whose host is written out.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "official-mdns-tasmota-http.device.yaml",
+      "label": "official",
+      "about": "Official: _http._tcp named tasmota-, which the Tasmota module finds.",
+      "verdict": "refused",
+      "codes": [
+        "module_service"
+      ]
+    },
+    {
+      "file": "mdns-http-txt-only.device.yaml",
+      "about": "The generic _http._tcp narrowed by an exact TXT value and no name: a module of HomeSM takes such devices by their name.",
+      "verdict": "refused",
+      "codes": [
+        "module_service"
+      ]
+    },
+    {
+      "file": "official-maker-hidden.device.yaml",
+      "label": "official",
+      "about": "Official: a maker with a character that changes the direction of what is read, which a home shows beside what it found.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "card-ok.card.html",
+      "about": "A card with a device, a colour and a choice.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "card-controls.card.html",
+      "about": "A card that sends commands to several lamps.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "card-no-document.card.html",
+      "about": "A page that does not say what it is.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "card-not-json.card.html",
+      "about": "A document that is not JSON.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "card-twice.card.html",
+      "about": "A page that says twice what it is.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "card-unknown-key.card.html",
+      "about": "A document with a member the format does not have.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "card-interface.card.html",
+      "about": "A card written for a version of the interface that does not exist.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "card-capability.card.html",
+      "about": "A device that needs a capability the catalogue does not have.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "card-default.card.html",
+      "about": "A colour that is not written as one.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "card-choice.card.html",
+      "about": "A default that is none of its choices.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "card-same-id.card.html",
+      "about": "Two settings with one id.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "card-id.card.html",
+      "about": "An id with a capital letter.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "card-long-name.card.html",
+      "about": "A name longer than 60 characters.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "card-space.card.html",
+      "about": "A name that ends with a space.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "card-reserved.card.html",
+      "about": "A name that says who made it.",
+      "verdict": "refused",
+      "codes": [
+        "reserved_word"
+      ]
+    },
+    {
+      "file": "card-summary-reserved.card.html",
+      "about": "A summary that says it was tested.",
+      "verdict": "refused",
+      "codes": [
+        "reserved_word"
+      ]
+    },
+    {
+      "file": "card-lookalike.card.html",
+      "about": "A name with a Cyrillic letter that reads as a Latin one.",
+      "verdict": "refused",
+      "codes": [
+        "lookalike"
+      ]
+    },
+    {
+      "file": "card-setting-lookalike.card.html",
+      "about": "A setting's name with a hidden character.",
+      "verdict": "refused",
+      "codes": [
+        "lookalike"
+      ]
+    },
+    {
+      "file": "card-too-large.card.html",
+      "about": "A card larger than 60 KiB.",
+      "verdict": "refused",
+      "codes": [
+        "too_large"
+      ]
+    },
+    {
+      "file": "card-number.card.html",
+      "about": "A number with its ends, and the interface written as 1.0.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "card-ends.card.html",
+      "about": "A number whose lowest is above its highest.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "card-out-of-range.card.html",
+      "about": "A number that begins above its highest.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "card-null.card.html",
+      "about": "A summary that is null.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "card-key-twice.card.html",
+      "about": "A document that says its name twice.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "card-srcdoc.card.html",
+      "about": "A card that holds another page in a frame.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-ok.page.json",
+      "about": "A page with a blank for a device, a place and a routine.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "page-every.page.json",
+      "about": "One card of each type that can be shared, with conditions, taps and the blanks of every type; the names a card someone made has for its devices and settings are its own.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "page-no-blanks.page.json",
+      "about": "A page that asks for nothing.",
+      "verdict": "accepted"
+    },
+    {
+      "file": "page-not-json.page.json",
+      "about": "A file that is no JSON.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-device.page.json",
+      "about": "A device of a home by its id.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-part.page.json",
+      "about": "A part beside a blank, which stands for both.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-place.page.json",
+      "about": "A place of a home by its id.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-no-place.page.json",
+      "about": "A group of lamps that says no place: a page is in none.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-blank-not-there.page.json",
+      "about": "A blank that is used and not there.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-blank-not-used.page.json",
+      "about": "A blank that is there and not used.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-blank-twice.page.json",
+      "about": "Two blanks with one id.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-blank-type.page.json",
+      "about": "A place where a device belongs.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-blank-kind.page.json",
+      "about": "A kind the catalogue does not have.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-chat.page.json",
+      "about": "A conversation of a home.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-picture.page.json",
+      "about": "A photo of a home.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-own-card.page.json",
+      "about": "A card of the home's own.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-person.page.json",
+      "about": "A card shown to one person.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-other-page.page.json",
+      "about": "A tap that opens another page.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-calendars.page.json",
+      "about": "Calendars of a home.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-web-http.page.json",
+      "about": "A web page over an open connection.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-web-own.page.json",
+      "about": "A web page of the reader's own machine.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-capability.page.json",
+      "about": "A capability the catalogue does not have.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-value.page.json",
+      "about": "A value its capability does not have.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-ends.page.json",
+      "about": "A gauge whose lowest end is above its highest.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-time.page.json",
+      "about": "A time of day that ends as it begins.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-tests.page.json",
+      "about": "Six tests in one condition.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-device-twice.page.json",
+      "about": "Two device cards of one blank.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-half-character.page.json",
+      "about": "Half a character in a note.",
+      "verdict": "refused",
+      "codes": [
+        "schema"
+      ]
+    },
+    {
+      "file": "page-reserved.page.json",
+      "about": "A name that reads as a promise.",
+      "verdict": "refused",
+      "codes": [
+        "reserved_word"
+      ]
+    },
+    {
+      "file": "page-lookalike.page.json",
+      "about": "A Cyrillic letter in a blank's name, and a hidden character in a card's.",
+      "verdict": "refused",
+      "codes": [
+        "lookalike"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+# A name's pattern larger than a pattern over what a device announces may be: 200 instructions.
+format: 1
+id: acme.plug_one
+maker: Acme
+model: Plug One
+protocol: http
+kind: plug
+match:
+  - {mdns_service: _acme-plug._tcp, mdns_name: "^a{100}b{100}$"}
+settings:
+  host: {type: string, format: hostname, title: Address of the plug}
+  password: {type: string, format: password, title: Web password}
+connection:
+  http: {base: "http://{host}", auth: basic, user: admin, password: "{password}"}
+polls:
+  - id: state
+    every: PT30S
+    http: {method: GET, path: /status}
+parts:
+  - id: main
+    capabilities:
+      - capability: onoff
+        values:
+          "on": {http: {poll: state, pointer: /on}}
+        commands:
+          turn_on:
+            http: {method: GET, path: "/relay?on=1"}

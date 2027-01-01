@@ -1,0 +1,7 @@
+{
+  "name": "Tasmota AM2301 sensor (MQTT)",
+  "summary": "A Tasmota board with an AM2301 sensor, reporting temperature and humidity over MQTT.",
+  "languages": [
+    "en"
+  ]
+}

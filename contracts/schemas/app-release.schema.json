@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://home-sm.com/contracts/app-release.schema.json",
+  "title": "An app's release, format 1",
+  "description": "The file homesm-app.json that stands beside homesm-app.tar in every release of an app's own GitHub repository. It says what the release is before the app's file is fetched. See docs/contracts/apps.md, \"An app's release\".",
+  "type": "object",
+  "required": ["format", "kind", "manifest", "file"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1 },
+    "kind": { "const": "app" },
+    "manifest": {
+      "description": "The manifest inside homesm-app.tar, whole and unchanged: a document of manifest.schema.json whose item is module, against which the contract check validates it. The release's tag is v and its version.",
+      "type": "object"
+    },
+    "file": {
+      "description": "The app's file, homesm-app.tar of the same release.",
+      "type": "object",
+      "required": ["sha256", "size"],
+      "additionalProperties": false,
+      "properties": {
+        "sha256": { "description": "Its SHA-256, in lower-case hexadecimal.", "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "size": { "description": "Its length in bytes.", "type": "integer", "minimum": 1, "maximum": 16777216 }
+      }
+    }
+  }
+}

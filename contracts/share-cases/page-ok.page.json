@@ -1,0 +1,101 @@
+{
+  "format": 1,
+  "type": "page",
+  "id": "garden",
+  "name": "Garden",
+  "summary": "The garden's lights and watering, how warm it is outside, and the rain on its way.",
+  "icon": "droplet",
+  "blanks": [
+    {
+      "id": "lights",
+      "type": "device",
+      "name": "The garden's lights",
+      "kind": "light"
+    },
+    {
+      "id": "outside",
+      "type": "device",
+      "name": "A thermometer outside",
+      "kind": "climate_sensor"
+    },
+    {
+      "id": "water",
+      "type": "routine",
+      "name": "The routine that waters"
+    },
+    {
+      "id": "garden",
+      "type": "place",
+      "name": "The garden"
+    }
+  ],
+  "cards": [
+    {
+      "type": "text",
+      "options": {
+        "text": "Lights and water",
+        "style": "heading"
+      }
+    },
+    {
+      "type": "device",
+      "size": "wide",
+      "device": {
+        "blank": "lights"
+      },
+      "hold": {
+        "action": "open"
+      }
+    },
+    {
+      "type": "button",
+      "name": "Water now",
+      "options": {
+        "routine": {
+          "blank": "water"
+        }
+      }
+    },
+    {
+      "type": "graph",
+      "device": {
+        "blank": "outside"
+      },
+      "options": {
+        "capability": "temperature_measurement",
+        "value": "temperature",
+        "period": "P7D"
+      }
+    },
+    {
+      "type": "text",
+      "options": {
+        "text": "Frost: cover the plants tonight.",
+        "style": "note"
+      },
+      "when": {
+        "value": {
+          "device": {
+            "blank": "outside"
+          },
+          "capability": "temperature_measurement",
+          "value": "temperature",
+          "below": 2
+        }
+      }
+    },
+    {
+      "type": "radar",
+      "size": "large"
+    },
+    {
+      "type": "activity",
+      "place": {
+        "blank": "garden"
+      },
+      "options": {
+        "items": 5
+      }
+    }
+  ]
+}

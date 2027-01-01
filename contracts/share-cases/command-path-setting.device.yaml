@@ -1,0 +1,27 @@
+# A setting that is not of the password type in a command's path: the relay the person names.
+format: 1
+id: acme.relay_board
+maker: Acme
+model: Relay Board
+protocol: http
+kind: switch
+settings:
+  host: {type: string, format: hostname, title: Address of the board}
+  relay: {type: string, title: Relay number, pattern: "^[1-8]$"}
+connection:
+  http: {base: "http://{host}"}
+polls:
+  - id: state
+    every: PT30S
+    http: {method: GET, path: "/relay/{relay}"}
+parts:
+  - id: main
+    capabilities:
+      - capability: onoff
+        values:
+          "on": {http: {poll: state, pointer: /on}}
+        commands:
+          turn_on:
+            http: {method: GET, path: "/relay/{relay}/on"}
+          turn_off:
+            http: {method: GET, path: "/relay/{relay}/off"}

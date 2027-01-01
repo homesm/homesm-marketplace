@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "type": "page",
+  "id": "rain",
+  "name": "Rain",
+  "cards": [
+    {
+      "type": "radar"
+    }
+  ]
+}

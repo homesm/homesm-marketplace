@@ -1,0 +1,7 @@
+{
+  "name": "Eastron SDM120 energy meter",
+  "summary": "A single-phase energy meter on an RS-485 line, read through a Modbus TCP gateway: voltage, current, power and energy.",
+  "languages": [
+    "en"
+  ]
+}

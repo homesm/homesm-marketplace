@@ -1,0 +1,17 @@
+# A Zigbee leak sensor: the marketplace takes descriptions of HTTP, MQTT and Modbus devices only.
+format: 1
+id: acme.leak_one
+maker: Acme
+model: Leak One
+protocol: zigbee
+kind: leak_sensor
+match:
+  - {zigbee_manufacturer: ACME, zigbee_model: leak.one}
+parts:
+  - id: main
+    zigbee_endpoint: 1
+    capabilities:
+      - capability: water_leak
+        values:
+          leak:
+            zigbee: {cluster: 1280, attribute: 2, bit: 0}

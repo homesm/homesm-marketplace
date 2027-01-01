@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "type": "recipe",
+  "id": "on_call",
+  "name": "On a call",
+  "blanks": [
+    {
+      "id": "light",
+      "title": "Which light",
+      "type": "part",
+      "capability": "onoff"
+    }
+  ],
+  "rule": {
+    "format": 1,
+    "type": "rule",
+    "id": "on_call",
+    "name": "On a call",
+    "enabled": true,
+    "when": [
+      {
+        "id": "call",
+        "kind": "webhook",
+        "webhook": "w_abcdefghijklmnop1234"
+      }
+    ],
+    "then": [
+      {
+        "id": "on",
+        "do": "command",
+        "target": {
+          "blank": "light"
+        },
+        "capability": "onoff",
+        "command": "turn_on"
+      }
+    ]
+  }
+}

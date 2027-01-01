@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "type": "recipe",
+  "id": "loud",
+  "name": "Loud at night",
+  "blanks": [
+    {
+      "id": "light",
+      "title": "Which light",
+      "type": "part",
+      "capability": "onoff"
+    }
+  ],
+  "rule": {
+    "format": 1,
+    "type": "rule",
+    "id": "loud",
+    "name": "Loud at night",
+    "enabled": true,
+    "when": [
+      {
+        "id": "dusk",
+        "kind": "sun",
+        "event": "sunset"
+      }
+    ],
+    "then": [
+      {
+        "id": "on",
+        "do": "command",
+        "target": {
+          "blank": "light"
+        },
+        "capability": "onoff",
+        "command": "turn_on"
+      }
+    ],
+    "quiet_hours": "ignore"
+  }
+}

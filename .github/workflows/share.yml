@@ -1,0 +1,175 @@
+# The robot: what happens when someone sends a form, or changes the text of
+# one (.github/ISSUE_TEMPLATE/). Nobody waits for a person: a form that passes
+# is in the Marketplace in a few minutes, and one that does not is answered
+# with what to correct.
+#
+# A form is a stranger's text, so what reads it can do nothing, and what can
+# do something never reads it:
+#
+# - `check` may only read. It runs the main branch's tools on the form's text
+#   as data, taken from the event's file and never written into this workflow
+#   or a command, and hands on a folder that says what is to be done.
+# - `add` may write to the repository and answer in the thread. It runs no
+#   Node program and no package: git writes the branch `community`
+#   (tools/publish-community.sh, which takes that branch's places and nothing
+#   else), and GitHub's command line gives the answer (tools/answer.sh).
+# - `publish` is the workflow publish.yml, run as the last part of this one: a
+#   push made with a workflow's token starts none by itself. It works from the
+#   branches main and community, and sees nothing of the form.
+#
+# The branch main is not written to by anything here.
+#
+# Every command in it is run by the tools' tests against a stand-in for GitHub
+# (tools/local-marketplace.mjs).
+name: share
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: read
+
+# One form is looked at once at a time. Of several changes that wait, the
+# last one is looked at. Forms of different people do not wait for each other:
+# tools/publish-community.sh sorts out two that end at the same moment.
+concurrency:
+  group: share-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: read the form and check it
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # To count the forms the account has open.
+      issues: read
+    outputs:
+      act: ${{ steps.robot.outputs.act }}
+      changed: ${{ steps.robot.outputs.changed }}
+    steps:
+      - name: Check out the main branch, whose tools run
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Fetch what the community shared, as data
+        id: community
+        env:
+          REMOTE: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          fetched=0
+          sh tools/fetch-published.sh "$REMOTE" "$RUNNER_TEMP/community" community || fetched=$?
+          case "$fetched" in
+            0) echo "folder=$RUNNER_TEMP/community" >> "$GITHUB_OUTPUT" ;;
+            3) echo "Nothing was shared yet" ;;
+            *) exit 1 ;;
+          esac
+
+      - name: Install Node.js 24
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Install the two packages of the lock file, without their scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Read the form and check it
+        id: robot
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          COMMUNITY: ${{ steps.community.outputs.folder }}
+        run: |
+          set -- form --event "$GITHUB_EVENT_PATH" --out out/robot --github-output "$GITHUB_OUTPUT"
+          if [ -n "$COMMUNITY" ]; then set -- "$@" --community "$COMMUNITY"; fi
+          node tools/robot.mjs "$@"
+
+      - name: Hand on what is to be done
+        if: steps.robot.outputs.act == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: robot
+          path: out/robot
+          if-no-files-found: error
+          retention-days: 7
+
+  add:
+    name: write it down and answer
+    needs: check
+    if: github.ref == 'refs/heads/main' && needs.check.outputs.act == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - name: Check out the main branch, for its two scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Fetch what is to be done
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: robot
+          path: robot
+
+      # The token is the job's own, which GitHub makes for this run and ends
+      # with it; it reaches git as a header for this one push.
+      - name: Write it to the branch community
+        if: needs.check.outputs.changed == 'true'
+        env:
+          TOKEN: ${{ github.token }}
+          REMOTE: ${{ github.server_url }}/${{ github.repository }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          basic=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          GIT_CONFIG_COUNT=1 \
+            GIT_CONFIG_KEY_0="http.$REMOTE/.extraheader" \
+            GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $basic" \
+            sh tools/publish-community.sh robot "$REMOTE" community
+
+      - name: Answer in the form's thread
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: sh tools/answer.sh robot
+
+  publish:
+    name: publish
+    needs: [check, add]
+    if: github.ref == 'refs/heads/main' && needs.check.outputs.changed == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/publish.yml
+
+  # Nobody is left without an answer when the robot itself fails.
+  failed:
+    name: say that it was not checked
+    needs: [check, add]
+    if: github.ref == 'refs/heads/main' && failure()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check out the main branch, for its script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Answer in the form's thread
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: sh tools/answer.sh --failed "$NUMBER"

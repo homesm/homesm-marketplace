@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "type": "recipe",
+  "id": "switch_other",
+  "name": "Turn another rule off",
+  "blanks": [
+    {
+      "id": "light",
+      "title": "Which light",
+      "type": "part",
+      "capability": "onoff"
+    }
+  ],
+  "rule": {
+    "format": 1,
+    "type": "rule",
+    "id": "switch_other",
+    "name": "Turn another rule off",
+    "enabled": true,
+    "when": [
+      {
+        "id": "dusk",
+        "kind": "sun",
+        "event": "sunset"
+      }
+    ],
+    "then": [
+      {
+        "id": "on",
+        "do": "command",
+        "target": {
+          "blank": "light"
+        },
+        "capability": "onoff",
+        "command": "turn_on"
+      },
+      {
+        "id": "off",
+        "do": "switch_rule",
+        "rule": "hall_motion",
+        "on": false
+      }
+    ]
+  }
+}

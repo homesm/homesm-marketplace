@@ -1,0 +1,29 @@
+# The form the app opens when a person presses Share, filled in by its
+# fields' ids (file, text). The labels are what the robot reads the answers
+# by: tools/lib/form.mjs holds the same words, and a test compares them.
+name: Share a device description, a recipe, a card or a page
+description: In the app, press Share. It opens this form filled in.
+title: "Share"
+body:
+  - type: input
+    id: file
+    attributes:
+      label: File name
+      description: As the app gives it, such as shelly.plug_s.device.yaml, hall_light.json, big_dial.card.html or garden.page.json.
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: Text of the file
+      description: If it is empty, press "Copy the file's text" in the app and paste it here.
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: licence
+    attributes:
+      label: Licence
+      options:
+        - label: I may share this file, and I share it under the licence Apache-2.0. It is public for good, under my GitHub name.
+          required: true

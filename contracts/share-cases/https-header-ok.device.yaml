@@ -1,0 +1,25 @@
+# A plug over HTTPS at the address the person enters, with a key in a header.
+format: 1
+id: acme.plug_https
+maker: Acme
+model: Plug One
+protocol: http
+kind: plug
+settings:
+  host: {type: string, format: hostname, title: Address of the plug}
+  api_key: {type: string, format: password, title: API key}
+connection:
+  http: {base: "https://{host}:8443", auth: header, header: X-Api-Key, key: "{api_key}"}
+polls:
+  - id: state
+    every: PT30S
+    http: {method: GET, path: /status}
+parts:
+  - id: main
+    capabilities:
+      - capability: onoff
+        values:
+          "on": {http: {poll: state, pointer: /on}}
+        commands:
+          turn_on:
+            http: {method: GET, path: "/relay?on=1"}

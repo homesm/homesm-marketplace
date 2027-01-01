@@ -1,0 +1,25 @@
+# The key goes in the header, and again in the path of a poll.
+format: 1
+id: acme.plug_key_twice
+maker: Acme
+model: Plug One
+protocol: http
+kind: plug
+settings:
+  host: {type: string, format: hostname, title: Address of the plug}
+  api_key: {type: string, format: password, title: API key}
+connection:
+  http: {base: "https://{host}", auth: header, header: X-Api-Key, key: "{api_key}"}
+polls:
+  - id: state
+    every: PT30S
+    http: {method: GET, path: "/status?k={api_key}"}
+parts:
+  - id: main
+    capabilities:
+      - capability: onoff
+        values:
+          "on": {http: {poll: state, pointer: /on}}
+        commands:
+          turn_on:
+            http: {method: GET, path: "/relay?on=1"}

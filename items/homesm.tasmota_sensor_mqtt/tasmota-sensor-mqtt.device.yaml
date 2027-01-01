@@ -1,0 +1,28 @@
+# A temperature and humidity sensor on a Tasmota board, reporting over MQTT
+# through the MQTT module. Added by hand: MQTT has no discovery here.
+format: 1
+id: tasmota.am2301_sensor_mqtt
+maker: Tasmota
+model: AM2301 sensor
+title: Tasmota board with an AM2301 temperature and humidity sensor (MQTT)
+protocol: mqtt
+kind: climate_sensor
+settings:
+  topic: {type: string, title: Device topic, description: The Topic set in the board's MQTT settings., pattern: "^[A-Za-z0-9_-]+$"}
+connection:
+  mqtt:
+    base_topic: "tele/{topic}"
+    availability:
+      topic: LWT
+      map: [{device: Online, value: true}, {device: Offline, value: false}]
+parts:
+  - id: main
+    capabilities:
+      - capability: temperature_measurement
+        reports_every: PT5M
+        values:
+          temperature: {mqtt: {topic: SENSOR, pointer: /AM2301/Temperature}}
+      - capability: humidity_measurement
+        reports_every: PT5M
+        values:
+          humidity: {mqtt: {topic: SENSOR, pointer: /AM2301/Humidity}}

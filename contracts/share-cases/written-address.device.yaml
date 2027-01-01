@@ -1,0 +1,25 @@
+# A model written 192.168.1.5: an address begins with a digit and needs quotes.
+format: 1
+id: acme.plug_address
+maker: Acme
+model: 192.168.1.5
+protocol: http
+kind: plug
+settings:
+  host: {type: string, format: hostname, title: Address of the plug}
+  password: {type: string, format: password, title: Web password}
+connection:
+  http: {base: "http://{host}", auth: basic, user: admin, password: "{password}"}
+polls:
+  - id: state
+    every: PT30S
+    http: {method: GET, path: /status}
+parts:
+  - id: main
+    capabilities:
+      - capability: onoff
+        values:
+          "on": {http: {poll: state, pointer: /on}}
+        commands:
+          turn_on:
+            http: {method: GET, path: "/relay?on=1"}

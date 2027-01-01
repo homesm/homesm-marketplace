@@ -1,0 +1,17 @@
+{
+  "homesm": {
+    "level": "official",
+    "name": "HomeSM",
+    "url": "https://home-sm.com",
+    "maintainers": [
+      {
+        "id": 357107038,
+        "login": "homesm-dev"
+      },
+      {
+        "id": 49699333,
+        "login": "dependabot[bot]"
+      }
+    ]
+  }
+}

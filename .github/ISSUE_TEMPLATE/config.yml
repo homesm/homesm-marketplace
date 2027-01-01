@@ -1,0 +1,3 @@
+# A question or a report needs no form: an issue without one is a person's to
+# read, and the robot leaves it alone.
+blank_issues_enabled: true

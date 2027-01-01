@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://home-sm.com/contracts/card.schema.json",
+  "title": "What a card is",
+  "description": "The document in a card's file (docs/contracts/cards.md), between `<script type=\"application/json\" id=\"card\">` and `</script>`: what the card is, what it is given and what a person chooses of it.",
+  "type": "object",
+  "required": [
+    "format",
+    "interface",
+    "id",
+    "name",
+    "sizes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1 },
+    "interface": { "const": 1, "description": "The version of the card interface it is written for." },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$", "description": "The card's name in addresses and files: the second half of its item's id." },
+    "name": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^\\S(.*\\S)?$" },
+    "summary": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^\\S(.*\\S)?$", "description": "What it shows, in one sentence." },
+    "sizes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": { "enum": ["small", "wide", "large", "full"] },
+      "description": "The sizes it is drawn at; the first is the one it is added at."
+    },
+    "devices": { "type": "array", "maxItems": 8, "items": {"$ref": "#/$defs/slot"}, "description": "What it is given, each chosen by a person on the screen." },
+    "controls": { "type": "boolean", "default": false, "description": "Whether it sends commands to the devices it is given. Without it, none is taken from it." },
+    "settings": { "type": "array", "maxItems": 12, "items": {"$ref": "#/$defs/setting"}, "description": "What a person chooses besides." }
+  },
+  "$defs": {
+    "slot": {
+      "type": "object",
+      "required": ["id", "name", "capability"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^\\S(.*\\S)?$", "description": "What a person reads beside the choice." },
+        "capability": { "$ref": "common.schema.json#/$defs/capability_id", "description": "What a device needs to be offered." },
+        "many": { "type": "boolean", "default": false, "description": "Whether several are chosen, at most 20." },
+        "optional": { "type": "boolean", "default": false, "description": "Whether the card works without one." }
+      }
+    },
+    "setting": {
+      "type": "object",
+      "required": ["id", "name", "type", "default"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^\\S(.*\\S)?$" },
+        "type": { "enum": ["text", "number", "switch", "choice", "colour"] },
+        "default": {
+          "description": "What it is until a person chooses: a text of at most 200 characters, a number from `min` to `max`, true or false, the id of a choice, or a colour as `#rrggbb` in small letters."
+        },
+        "choices": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "required": ["id", "name"],
+            "additionalProperties": false,
+            "properties": { "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$"}, "name": {"type": "string", "minLength": 1, "maxLength": 60} }
+          }
+        },
+        "min": { "type": "number" },
+        "max": { "type": "number" }
+      },
+      "allOf": [
+        { "if": {"properties": {"type": {"const": "text"}}}, "then": {"properties": {"default": {"type": "string", "maxLength": 200}}} },
+        {
+          "if": { "properties": {"type": {"const": "number"}} },
+          "then": { "properties": {"default": {"type": "number"}} },
+          "else": { "properties": {"min": false, "max": false} }
+        },
+        { "if": {"properties": {"type": {"const": "switch"}}}, "then": {"properties": {"default": {"type": "boolean"}}} },
+        { "if": {"properties": {"type": {"const": "colour"}}}, "then": {"properties": {"default": {"type": "string", "pattern": "^#[0-9a-f]{6}$"}}} },
+        {
+          "if": { "properties": {"type": {"const": "choice"}} },
+          "then": { "required": ["choices"], "properties": {"default": {"type": "string"}} },
+          "else": { "properties": {"choices": false} }
+        }
+      ]
+    }
+  }
+}

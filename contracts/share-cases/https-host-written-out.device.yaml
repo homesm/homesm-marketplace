@@ -1,0 +1,24 @@
+# A host written out over HTTPS, in a contributed description.
+format: 1
+id: acme.plug_cloud
+maker: Acme
+model: Plug One
+protocol: http
+kind: plug
+settings:
+  host: {type: string, format: hostname, title: Address of the plug}
+connection:
+  http: {base: "https://api.example.com/v1"}
+polls:
+  - id: state
+    every: PT30S
+    http: {method: GET, path: /status}
+parts:
+  - id: main
+    capabilities:
+      - capability: onoff
+        values:
+          "on": {http: {poll: state, pointer: /on}}
+        commands:
+          turn_on:
+            http: {method: GET, path: "/relay?on=1"}

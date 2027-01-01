@@ -1,0 +1,7 @@
+{
+  "name": "Tasmota plug with energy monitoring (HTTP)",
+  "summary": "A plug with Tasmota firmware, reached over its HTTP interface: on and off, power, voltage, current and energy.",
+  "languages": [
+    "en"
+  ]
+}

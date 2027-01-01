@@ -1,0 +1,34 @@
+{
+  "format": 1,
+  "type": "recipe",
+  "id": "motion_light",
+  "name": "Light on with motion",
+  "description": "Turns lights on when a motion sensor sees someone, and off when it has seen no one for a while.",
+  "blanks": [
+    { "id": "sensor", "title": "Which motion sensor", "type": "value", "capability": "occupancy" },
+    { "id": "lights", "title": "Which lights", "type": "group", "capability": "onoff", "kind": "light" },
+    { "id": "after", "title": "Off after no motion for", "type": "duration", "default": { "duration": "PT5M" } }
+  ],
+  "rule": {
+    "format": 1,
+    "type": "rule",
+    "id": "motion_light",
+    "name": "Light on with motion",
+    "enabled": true,
+    "mode": { "kind": "restart" },
+    "when": [
+      { "id": "motion", "kind": "value_changes", "value": { "blank": "sensor" }, "to": { "bool": true } }
+    ],
+    "then": [
+      { "id": "on", "do": "command", "target": { "blank": "lights" }, "capability": "onoff", "command": "turn_on" },
+      {
+        "id": "empty",
+        "do": "wait_until",
+        "expr": { "op": "eq", "args": [ { "value": { "blank": "sensor" } }, { "bool": false } ] },
+        "for": { "blank": "after" },
+        "timeout": "PT2H"
+      },
+      { "id": "off", "do": "command", "target": { "blank": "lights" }, "capability": "onoff", "command": "turn_off" }
+    ]
+  }
+}

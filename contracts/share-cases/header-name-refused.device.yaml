@@ -1,0 +1,25 @@
+# The key in a header that says how a request is carried.
+format: 1
+id: acme.plug_cookie
+maker: Acme
+model: Plug One
+protocol: http
+kind: plug
+settings:
+  host: {type: string, format: hostname, title: Address of the plug}
+  api_key: {type: string, format: password, title: API key}
+connection:
+  http: {base: "https://{host}", auth: header, header: Cookie, key: "session={api_key}"}
+polls:
+  - id: state
+    every: PT30S
+    http: {method: GET, path: /status}
+parts:
+  - id: main
+    capabilities:
+      - capability: onoff
+        values:
+          "on": {http: {poll: state, pointer: /on}}
+        commands:
+          turn_on:
+            http: {method: GET, path: "/relay?on=1"}

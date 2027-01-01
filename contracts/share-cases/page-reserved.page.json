@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "type": "page",
+  "id": "tested",
+  "name": "Tested garden",
+  "blanks": [],
+  "cards": [
+    {
+      "type": "radar"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+# The dependency bot. Each block opens one pull request a week with that
+# kind's minor and patch updates together; a major update comes in a pull
+# request of its own. Every pull request runs the same check as any other.
+# Security fixes do not wait for the week: with "Dependabot security updates"
+# turned on in the repository, they are opened as soon as an advisory is
+# published.
+version: 2
+updates:
+  # The actions the workflows use, each pinned to a commit with its version
+  # beside it. The shared check is called at @main and needs no update.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  # The npm packages of the checks and the build (ajv, js-yaml), in
+  # package.json and package-lock.json at the root. The job that may write
+  # loads none of them.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      npm:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]

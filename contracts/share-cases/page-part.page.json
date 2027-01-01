@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "type": "page",
+  "id": "p",
+  "name": "A page",
+  "blanks": [
+    {
+      "id": "room",
+      "type": "device",
+      "name": "The room",
+      "kind": "climate_sensor"
+    }
+  ],
+  "cards": [
+    {
+      "type": "graph",
+      "device": {
+        "blank": "room"
+      },
+      "options": {
+        "capability": "temperature_measurement",
+        "value": "temperature"
+      },
+      "part": "main"
+    }
+  ]
+}

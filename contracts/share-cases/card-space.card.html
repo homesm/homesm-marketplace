@@ -1,0 +1,47 @@
+<!doctype html>
+<script type="application/json" id="card">
+{
+  "format": 1,
+  "interface": 1,
+  "id": "big_dial",
+  "name": "Big dial ",
+  "summary": "One temperature on a large dial.",
+  "sizes": [
+    "wide",
+    "large"
+  ],
+  "devices": [
+    {
+      "id": "value",
+      "name": "What it shows",
+      "capability": "temperature_measurement"
+    }
+  ],
+  "settings": [
+    {
+      "id": "colour",
+      "name": "Colour of the dial",
+      "type": "colour",
+      "default": "#1769b5"
+    },
+    {
+      "id": "shape",
+      "name": "Shape",
+      "type": "choice",
+      "default": "round",
+      "choices": [
+        {
+          "id": "round",
+          "name": "Round"
+        },
+        {
+          "id": "flat",
+          "name": "Flat"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<p id="v"></p>
+<script>homesm.show((s) => (document.getElementById("v").textContent = s.devices.value?.name ?? ""));</script>

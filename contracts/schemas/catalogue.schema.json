@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://home-sm.com/contracts/catalogue.schema.json",
+  "title": "The marketplace catalogue",
+  "description": "Every item a home can install from the marketplace: its manifest, its level and its author, its versions with the file of each, and the versions that were withdrawn. It is one plain JSON file, catalogue.json, which lists the data items and the apps. This schema is what the marketplace writes; a home passes over a member it does not know. See docs/contracts/marketplace.md.",
+  "type": "object",
+  "required": ["kind", "issued", "items", "withdrawn"],
+  "additionalProperties": false,
+  "properties": {
+    "kind": { "const": "catalogue" },
+    "issued": { "$ref": "#/$defs/seconds", "description": "When the catalogue was made. A home refuses one whose issued is more than a day ahead of its clock." },
+    "items": {
+      "description": "The items, each id once.",
+      "type": "array",
+      "maxItems": 2000,
+      "items": { "$ref": "#/$defs/item" }
+    },
+    "withdrawn": {
+      "description": "Versions that must not be installed, and that a home warns about when one is installed.",
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "required": ["id", "version"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/item_id" },
+          "version": { "$ref": "#/$defs/version" },
+          "reason": { "description": "Why, in English, in a sentence.", "type": "string", "maxLength": 200 }
+        }
+      }
+    },
+    "blocked": {
+      "description": "Whole items and whole repositories no version of which may be installed, now or later. A home stops an app it blocks. Left out when there is none.",
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "anyOf": [{ "required": ["id"] }, { "required": ["repository"] }],
+        "properties": {
+          "id": { "$ref": "#/$defs/item_id" },
+          "repository": { "$ref": "#/$defs/repository_name", "description": "A repository whose app is blocked however it is installed, from a link too." },
+          "reason": { "description": "Why, in English, in a sentence.", "type": "string", "maxLength": 200 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "seconds": { "description": "Seconds since 1970-01-01 UTC.", "type": "integer", "minimum": 0 },
+    "version": {
+      "description": "A semantic version, as a manifest's: 0.4.2, 1.0.0-rc.1.",
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$",
+      "maxLength": 64
+    },
+    "address": { "type": "string", "format": "uri", "pattern": "^https://", "maxLength": 500 },
+    "sha256": { "description": "The file's SHA-256, in lower-case hexadecimal.", "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "item_id": {
+      "description": "An item's id, as its manifest's: <publisher>.<name>.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,38}\\.[a-z][a-z0-9_]{0,63}$"
+    },
+    "repository_name": { "description": "A GitHub repository, <owner>/<name>, in lower case.", "type": "string", "pattern": "^[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?/[a-z0-9._-]{1,100}$" },
+    "author": {
+      "description": "Who made the item, as the label names them. For an official item the project's name alone. For a community item the GitHub account that shared it: its login as it was when the item was last published, its permanent number, and the name the label shows, which is the login.",
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "description": "The name the label shows.", "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._-]*$" },
+        "login": { "description": "The GitHub login.", "type": "string", "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$" },
+        "id": { "description": "The GitHub account's permanent number, which stays when the login is changed.", "type": "integer", "minimum": 1 }
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": ["level", "author", "manifest", "versions"],
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "description": "Who made the item (docs/contracts/marketplace.md, \"Labels and trust\"): official is the project's own, community is everyone else's. It comes from the catalogue, never from the item.",
+          "enum": ["official", "community"]
+        },
+        "author": { "$ref": "#/$defs/author" },
+        "repository": {
+          "description": "For an app: the author's repository its versions' files come from, with the permanent numbers GitHub gives the repository and its owner. A home takes an app from HomeSM's own address only when every file's address begins with https://github.com/<name>/releases/download/.",
+          "type": "object",
+          "required": ["name", "id", "owner"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "$ref": "#/$defs/repository_name" },
+            "id": { "type": "integer", "minimum": 1 },
+            "owner": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "tested_with": {
+          "description": "For an official item: what it was tried on, each a device and its firmware in a few words. The item's page shows them after \"Tested with:\".",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": { "type": "string", "minLength": 1, "maxLength": 100 }
+        },
+        "manifest": {
+          "description": "The manifest of the item's newest version, whole and unchanged: a document of manifest.schema.json, against which the contract check validates it.",
+          "type": "object"
+        },
+        "versions": {
+          "description": "The versions that can be installed, the newest first. The first is the manifest's.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "required": ["version", "homesm", "url", "sha256", "size"],
+            "additionalProperties": false,
+            "properties": {
+              "version": { "$ref": "#/$defs/version" },
+              "homesm": {
+                "description": "The versions of HomeSM this version works with, as its manifest's HomeSM.",
+                "type": "string",
+                "pattern": "^(>=|>|<|<=|=)?\\d+\\.\\d+\\.\\d+( (>=|>|<|<=)\\d+\\.\\d+\\.\\d+)?$"
+              },
+              "url": { "$ref": "#/$defs/address", "description": "Where the version's file is fetched from." },
+              "sha256": { "$ref": "#/$defs/sha256" },
+              "size": { "description": "The file's length in bytes.", "type": "integer", "minimum": 1, "maximum": 268435456 }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "level": { "const": "community" } } },
+          "then": {
+            "not": { "required": ["tested_with"] },
+            "properties": { "author": { "required": ["name", "login", "id"] } }
+          }
+        },
+        {
+          "if": { "properties": { "manifest": { "properties": { "item": { "const": "module" } }, "required": ["item"] } } },
+          "then": {
+            "required": ["repository"],
+            "properties": {
+              "versions": {
+                "items": { "properties": { "url": { "pattern": "^https://github\\.com/[a-z0-9-]+/[a-z0-9._-]+/releases/download/[^?#]+$" } } }
+              }
+            }
+          },
+          "else": { "not": { "required": ["repository"] } }
+        }
+      ]
+    }
+  }
+}

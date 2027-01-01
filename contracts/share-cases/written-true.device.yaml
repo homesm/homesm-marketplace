@@ -1,0 +1,21 @@
+# A truth written true.
+format: 1
+id: acme.bulb_true
+maker: Acme
+model: Bulb Warm
+protocol: http
+kind: light
+settings:
+  host: {type: string, format: hostname, title: Address of the bulb}
+connection:
+  http: {base: "http://{host}"}
+polls:
+  - id: state
+    every: PT30S
+    http: {method: GET, path: /status}
+parts:
+  - id: main
+    capabilities:
+      - capability: color_temperature
+        values:
+          kelvin: {http: {poll: state, pointer: /ct, mireds: true}}

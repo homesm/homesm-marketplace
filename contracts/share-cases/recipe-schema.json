@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "type": "recipe",
+  "id": "odd_light",
+  "name": "Odd light",
+  "blanks": [
+    {
+      "id": "light",
+      "title": "Which light",
+      "type": "part",
+      "capability": "onoff"
+    }
+  ],
+  "rule": {
+    "format": 1,
+    "type": "rule",
+    "id": "odd_light",
+    "name": "Odd light",
+    "enabled": true,
+    "when": [
+      {
+        "id": "dusk",
+        "kind": "sun",
+        "event": "sunset"
+      }
+    ],
+    "then": [
+      {
+        "id": "on",
+        "do": "command",
+        "target": {
+          "blank": "light"
+        },
+        "capability": "no_such_thing",
+        "command": "turn_on"
+      }
+    ]
+  }
+}

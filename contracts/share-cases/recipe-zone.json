@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "type": "recipe",
+  "id": "at_work",
+  "name": "Arriving at work",
+  "blanks": [
+    {
+      "id": "light",
+      "title": "Which light",
+      "type": "part",
+      "capability": "onoff"
+    }
+  ],
+  "rule": {
+    "format": 1,
+    "type": "rule",
+    "id": "at_work",
+    "name": "Arriving at work",
+    "enabled": true,
+    "when": [
+      {
+        "id": "arrives",
+        "kind": "presence",
+        "who": "anyone",
+        "change": "arrives",
+        "place": "z_work"
+      }
+    ],
+    "then": [
+      {
+        "id": "on",
+        "do": "command",
+        "target": {
+          "blank": "light"
+        },
+        "capability": "onoff",
+        "command": "turn_on"
+      }
+    ]
+  }
+}

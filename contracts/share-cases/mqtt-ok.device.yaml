@@ -1,0 +1,17 @@
+format: 1
+id: acme.mqtt_sensor
+maker: Acme
+model: Sensor
+protocol: mqtt
+kind: climate_sensor
+settings:
+  topic: {type: string, title: Device topic}
+connection:
+  mqtt:
+    base_topic: "tele/{topic}"
+parts:
+  - id: main
+    capabilities:
+      - capability: temperature_measurement
+        values:
+          temperature: {mqtt: {topic: SENSOR, pointer: /temp}}

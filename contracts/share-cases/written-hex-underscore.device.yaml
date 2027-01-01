@@ -1,0 +1,17 @@
+# An address written 0x1_F: hex holds no _.
+format: 1
+id: acme.meter_underscore_hex
+maker: Acme
+model: Meter
+protocol: modbus
+kind: power_meter
+settings:
+  host: {type: string, title: Address of the gateway}
+connection:
+  modbus: {host: "{host}", unit: 1}
+parts:
+  - id: main
+    capabilities:
+      - capability: power_measurement
+        values:
+          power: {modbus: {table: input_register, address: 0x1_F, type: f32, every: PT10S}}

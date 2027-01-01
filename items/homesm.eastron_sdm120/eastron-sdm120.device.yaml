@@ -1,0 +1,28 @@
+# A single-phase energy meter on an RS-485 line, reached through a Modbus TCP
+# gateway whose serial side is set to the meter's line settings. Values are
+# 32-bit floats in input registers; energy is in kWh and stored in Wh.
+format: 1
+id: eastron.sdm120_modbus
+maker: Eastron
+model: SDM120-Modbus
+title: Eastron SDM120 energy meter
+protocol: modbus
+kind: power_meter
+settings:
+  host: {type: string, format: hostname, title: Address of the Modbus TCP gateway}
+  port: {type: integer, title: Port, minimum: 1, maximum: 65535, default: 502}
+  unit: {type: integer, title: Modbus address, minimum: 1, maximum: 247, default: 1}
+connection:
+  modbus: {transport: tcp, host: "{host}", port: "{port}", unit: "{unit}", baud: 9600, parity: none}
+parts:
+  - id: main
+    capabilities:
+      - capability: power_measurement
+        values:
+          voltage: {modbus: {table: input_register, address: 0x0000, type: f32, every: PT10S}}
+          current: {modbus: {table: input_register, address: 0x0006, type: f32, every: PT10S}}
+          power: {modbus: {table: input_register, address: 0x000C, type: f32, every: PT10S}}
+      - capability: energy_meter
+        values:
+          imported: {modbus: {table: input_register, address: 0x0156, type: f32, every: PT1M, scale: 1000}}
+notes: The meter speaks Modbus on RS-485. Connect it to a Modbus TCP gateway set to 9600 baud, 8 data bits, no parity and 1 stop bit, and enter the gateway's address.

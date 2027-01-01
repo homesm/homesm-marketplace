@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "about": "A copy of what the checks read from HomeSM's contracts, made by tools/pin-contracts.mjs. Do not edit it by hand.",
+  "homesm": "1.0.0",
+  "schemas": [
+    "common",
+    "manifest",
+    "device-description",
+    "rule",
+    "card",
+    "page",
+    "catalogue",
+    "app-release"
+  ],
+  "capabilities": 106,
+  "share_cases": 205,
+  "built_in_descriptions": 3,
+  "sha256": "e01cd510735dc07edbf25fac6ca34e8c02578d37f4bfacd40fa3da3dd11c1558"
+}

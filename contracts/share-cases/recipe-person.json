@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "type": "recipe",
+  "id": "tell_ann",
+  "name": "Tell someone",
+  "blanks": [
+    {
+      "id": "light",
+      "title": "Which light",
+      "type": "part",
+      "capability": "onoff"
+    }
+  ],
+  "rule": {
+    "format": 1,
+    "type": "rule",
+    "id": "tell_ann",
+    "name": "Tell someone",
+    "enabled": true,
+    "when": [
+      {
+        "id": "dusk",
+        "kind": "sun",
+        "event": "sunset"
+      }
+    ],
+    "then": [
+      {
+        "id": "on",
+        "do": "command",
+        "target": {
+          "blank": "light"
+        },
+        "capability": "onoff",
+        "command": "turn_on"
+      },
+      {
+        "id": "tell",
+        "do": "notify",
+        "to": [
+          "u_ann"
+        ],
+        "message": [
+          {
+            "text": "The light is on"
+          }
+        ]
+      }
+    ]
+  }
+}

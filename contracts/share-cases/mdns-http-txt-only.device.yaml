@@ -1,0 +1,27 @@
+# The generic _http._tcp narrowed by TXT alone: with any name, it would take the devices the Tasmota and Shelly modules find by the start of their name.
+format: 1
+id: acme.plug_one
+maker: Acme
+model: Plug One
+protocol: http
+kind: plug
+match:
+  - {mdns_service: _http._tcp, mdns_txt: {vendor: acme}}
+settings:
+  host: {type: string, format: hostname, title: Address of the plug}
+  password: {type: string, format: password, title: Web password}
+connection:
+  http: {base: "http://{host}", auth: basic, user: admin, password: "{password}"}
+polls:
+  - id: state
+    every: PT30S
+    http: {method: GET, path: /status}
+parts:
+  - id: main
+    capabilities:
+      - capability: onoff
+        values:
+          "on": {http: {poll: state, pointer: /on}}
+        commands:
+          turn_on:
+            http: {method: GET, path: "/relay?on=1"}

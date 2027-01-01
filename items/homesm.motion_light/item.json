@@ -1,0 +1,7 @@
+{
+  "name": "Light on with motion",
+  "summary": "Turns lights on when a motion sensor sees someone, and off when it has seen no one for a while.",
+  "languages": [
+    "en"
+  ]
+}

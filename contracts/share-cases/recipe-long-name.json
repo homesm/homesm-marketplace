@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "type": "recipe",
+  "id": "long_name",
+  "name": "Turn the light by the front door on when the sun has gone down",
+  "blanks": [
+    {
+      "id": "light",
+      "title": "Which light",
+      "type": "part",
+      "capability": "onoff"
+    }
+  ],
+  "rule": {
+    "format": 1,
+    "type": "rule",
+    "id": "long_name",
+    "name": "Turn the light by the front door on when the sun has gone down",
+    "enabled": true,
+    "when": [
+      {
+        "id": "dusk",
+        "kind": "sun",
+        "event": "sunset"
+      }
+    ],
+    "then": [
+      {
+        "id": "on",
+        "do": "command",
+        "target": {
+          "blank": "light"
+        },
+        "capability": "onoff",
+        "command": "turn_on"
+      }
+    ]
+  }
+}

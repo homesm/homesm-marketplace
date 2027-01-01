@@ -1,0 +1,144 @@
+# Checks every pull request, and prints the summary the person who merges
+# reads (REVIEWING.md, "What the reviewer reads").
+#
+# A pull request is a maintainer's: it changes the project's own items or the
+# repository itself, and the check refuses one of anybody else. Everyone's
+# descriptions, recipes, cards, pages and apps come by a form (share.yml).
+# Three things keep a pull request from misusing the check:
+#
+# - The check has nothing to misuse: its token can only read, the workflow
+#   names no secret, signs in nowhere and uses no cache.
+# - The job `submission` runs the main branch's copy of the tools. It checks
+#   out the main branch into base/, and the pull request, as it would be
+#   after the merge, into submission/, which it reads as data: it compares
+#   the two trees, reads the changed items' files, and runs and installs
+#   nothing of the submission. The two packages it installs are the main
+#   branch's, from its lock file, without their scripts.
+# - This workflow file itself is the pull request's: GitHub runs this trigger
+#   from the merge commit. So a pull request that changes this file can print
+#   any summary under this check's name. That is why GitHub lets only an
+#   account that may write here open one, why a run for anyone else waits
+#   until a maintainer starts it (both are the repository's settings), and why
+#   the person who merges looks first at who opened it and at GitHub's own
+#   list of changed files (REVIEWING.md).
+#
+# The job `tools` runs the repository's own check on the pull request's copy.
+# It runs only when the job `submission` passed a change outside items/,
+# which it does for a maintainer's pull request alone.
+name: check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+# A new push to a pull request stops the run of the push before it.
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  submission:
+    name: the submission, read by the main branch's tools
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      repository_change: ${{ steps.check.outputs.repository_change }}
+    steps:
+      - name: Check out the main branch, whose tools run
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+
+      # The merge commit GitHub made for the pull request: the tree as it
+      # would be after the merge. Nothing of it is run.
+      - name: Check out the submission, as data
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: submission
+          persist-credentials: false
+
+      # The folder published before, for its record: who the author of each
+      # item is, and its versions. It is fetched into a folder outside both
+      # checkouts. Before the first publishing the branch does not exist, and
+      # the check reads an empty record; a branch that could not be fetched
+      # stops the check, and is never taken for one that does not exist.
+      - name: Fetch the record of what was published
+        id: record
+        env:
+          REPOSITORY: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          fetched=0
+          sh base/tools/fetch-published.sh "$REPOSITORY" "$RUNNER_TEMP/published" || fetched=$?
+          case "$fetched" in
+            0) echo "published=$RUNNER_TEMP/published" >> "$GITHUB_OUTPUT" ;;
+            3) echo "Nothing was published yet: the check reads an empty record" ;;
+            *) exit 1 ;;
+          esac
+
+      - name: Install Node.js 24
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Install the main branch's two packages, without their scripts
+        run: npm ci --prefix base --ignore-scripts --no-audit --no-fund
+
+      # Who opened the pull request is GitHub's own word, from the event:
+      # the account's permanent number and its login. They reach the tool as
+      # arguments, never through the submission.
+      - name: Check the submission and print its summary
+        id: check
+        env:
+          AUTHOR_ID: ${{ github.event.pull_request.user.id }}
+          AUTHOR_LOGIN: ${{ github.event.pull_request.user.login }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+          PUBLISHED: ${{ steps.record.outputs.published }}
+        run: |
+          set -- --base base --submission submission \
+            --author-id "$AUTHOR_ID" --author-login "$AUTHOR_LOGIN" --commit "$COMMIT" \
+            --summary "$GITHUB_STEP_SUMMARY" --github-output "$GITHUB_OUTPUT"
+          if [ -n "$PUBLISHED" ]; then set -- "$@" --published "$PUBLISHED"; fi
+          node base/tools/check-submission.mjs "$@"
+
+  # A maintainer's change to the repository itself: its own check, on the
+  # pull request's copy.
+  tools:
+    name: the repository's own check
+    needs: submission
+    if: needs.submission.outputs.repository_change == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Node.js 24
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Run the repository's own check
+        run: sh tools/check.sh
+
+  dependency-review:
+    name: dependency review
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Review the dependencies the pull request adds or changes
+        uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0

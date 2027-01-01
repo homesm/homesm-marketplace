@@ -1,0 +1,576 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://home-sm.com/contracts/page.schema.json",
+  "title": "A page of the home screen that is shared",
+  "description": "A page someone made for their home screen, as others put it on theirs (docs/contracts/pages.md): its cards, as a layer of the home screen holds them (`ScreenCard` in contracts/api/openapi.yaml), with a named blank where a card names a thing of the home it was made in.",
+  "type": "object",
+  "required": [
+    "format",
+    "type",
+    "id",
+    "name",
+    "cards"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1 },
+    "type": { "const": "page" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$", "description": "The page's name in addresses and files: the second half of its item's id." },
+    "name": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^\\S(.*\\S)?$", "description": "What its tab says; whoever adds it may change it." },
+    "summary": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^\\S(.*\\S)?$", "description": "What it is for, in one sentence." },
+    "icon": { "type": "string", "pattern": "^[a-z0-9_-]{1,40}$", "description": "An icon of the UI's set, drawn on its tab." },
+    "blanks": {
+      "type": "array",
+      "maxItems": 100,
+      "items": { "$ref": "#/$defs/blank" },
+      "description": "What whoever adds the page chooses of their own home. Each is used by a card."
+    },
+    "cards": { "type": "array", "minItems": 1, "maxItems": 100, "items": { "$ref": "#/$defs/card" }, "description": "In the order they are shown." }
+  },
+  "$defs": {
+    "blank": {
+      "type": "object",
+      "required": ["id", "type", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$" },
+        "type": { "enum": ["device", "place", "routine", "scene"], "description": "device: a device, or one part of it. place: the home, a floor or a room." },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^\\S(.*\\S)?$", "description": "What a person reads beside the choice." },
+        "kind": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+          "description": "A device's: the kind it was where the page was made. Those of the kind are offered first; what a device must have follows from the cards."
+        }
+      },
+      "if": { "properties": { "type": { "const": "device" } } },
+      "else": { "properties": { "kind": false } }
+    },
+    "filled": {
+      "type": "object",
+      "required": ["blank"],
+      "additionalProperties": false,
+      "properties": { "blank": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$" } },
+      "description": "A blank, by its id, in place of a thing of a home. One of a device stands for the device and its part."
+    },
+    "card": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "device",
+            "room",
+            "group",
+            "graph",
+            "gauge",
+            "forecast",
+            "button",
+            "media",
+            "thermostat",
+            "list",
+            "text",
+            "energy",
+            "clock",
+            "activity",
+            "filter",
+            "today",
+            "chores",
+            "radar",
+            "map",
+            "agenda",
+            "camera",
+            "plan",
+            "web",
+            "marketplace"
+          ],
+          "description": "Every type but chat, which is a conversation of the home, and picture, whose photo stays in the home."
+        },
+        "size": { "enum": ["small", "wide", "large", "full"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^\\S(.*\\S)?$" },
+        "device": { "$ref": "#/$defs/filled" },
+        "place": { "$ref": "#/$defs/filled" },
+        "options": { "type": "object", "description": "The options of its type." },
+        "when": { "$ref": "#/$defs/condition" },
+        "tap": { "$ref": "#/$defs/action" },
+        "hold": { "$ref": "#/$defs/action" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "device" } } },
+          "then": {
+            "required": ["device"],
+            "properties": {
+              "place": false,
+              "options": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "show": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "object",
+                      "required": ["capability", "value"],
+                      "additionalProperties": false,
+                      "properties": {
+                        "capability": { "$ref": "common.schema.json#/$defs/capability_id" },
+                        "value": { "type": "string", "minLength": 1, "maxLength": 64 },
+                        "total": { "enum": ["today"] }
+                      }
+                    }
+                  },
+                  "controls": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "room" } } },
+          "then": {
+            "required": ["place"],
+            "properties": {
+              "device": false,
+              "options": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "show": { "type": "array", "minItems": 1, "maxItems": 4, "uniqueItems": true, "items": { "enum": ["temperature", "humidity", "lights", "open"] } }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "group" } } },
+          "then": {
+            "required": ["place", "options"],
+            "properties": {
+              "device": false,
+              "tap": false,
+              "hold": false,
+              "options": {
+                "type": "object",
+                "required": ["kind"],
+                "additionalProperties": false,
+                "properties": { "kind": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$" } }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "graph" } } },
+          "then": {
+            "required": ["device", "options"],
+            "properties": {
+              "place": false,
+              "options": {
+                "type": "object",
+                "required": ["capability", "value"],
+                "additionalProperties": false,
+                "properties": {
+                  "capability": { "$ref": "common.schema.json#/$defs/capability_id" },
+                  "value": { "type": "string", "minLength": 1, "maxLength": 64 },
+                  "period": { "enum": ["PT6H", "PT12H", "P1D", "P3D", "P7D"] },
+                  "more": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "object",
+                      "required": ["device", "capability", "value"],
+                      "additionalProperties": false,
+                      "properties": {
+                        "device": { "$ref": "#/$defs/filled" },
+                        "capability": { "$ref": "common.schema.json#/$defs/capability_id" },
+                        "value": { "type": "string", "minLength": 1, "maxLength": 64 }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "gauge" } } },
+          "then": {
+            "required": ["device", "options"],
+            "properties": {
+              "place": false,
+              "options": {
+                "type": "object",
+                "required": ["capability", "value"],
+                "additionalProperties": false,
+                "properties": {
+                  "capability": { "$ref": "common.schema.json#/$defs/capability_id" },
+                  "value": { "type": "string", "minLength": 1, "maxLength": 64 },
+                  "min": { "type": "number" },
+                  "max": { "type": "number" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "forecast" } } },
+          "then": {
+            "required": ["device"],
+            "properties": {
+              "place": false,
+              "options": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": { "view": { "enum": ["hours", "days"] }, "count": { "type": "integer", "minimum": 1, "maximum": 12 } }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "button" } } },
+          "then": {
+            "required": ["options"],
+            "properties": {
+              "device": false,
+              "place": false,
+              "tap": false,
+              "hold": false,
+              "options": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": { "routine": { "$ref": "#/$defs/filled" }, "scene": { "$ref": "#/$defs/filled" } },
+                "minProperties": 1,
+                "maxProperties": 1
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "media" } } },
+          "then": {
+            "required": ["device"],
+            "properties": { "place": false, "options": { "type": "object", "additionalProperties": false, "properties": { "volume": { "type": "boolean" } } } }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "thermostat" } } },
+          "then": {
+            "required": ["device"],
+            "properties": { "place": false, "options": { "type": "object", "additionalProperties": false, "properties": { "modes": { "type": "boolean" } } } }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "list" } } },
+          "then": {
+            "required": ["device"],
+            "properties": {
+              "place": false,
+              "options": { "type": "object", "additionalProperties": false, "properties": { "items": { "type": "integer", "minimum": 1, "maximum": 20 } } }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "text" } } },
+          "then": {
+            "required": ["options"],
+            "properties": {
+              "device": false,
+              "place": false,
+              "tap": false,
+              "hold": false,
+              "options": {
+                "type": "object",
+                "required": ["text"],
+                "additionalProperties": false,
+                "properties": { "text": { "type": "string", "minLength": 1, "maxLength": 500 }, "style": { "enum": ["heading", "note"] } }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "energy" } } },
+          "then": { "properties": { "place": false, "options": { "type": "object", "additionalProperties": false } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "clock" } } },
+          "then": {
+            "properties": {
+              "device": false,
+              "place": false,
+              "tap": false,
+              "hold": false,
+              "options": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "zones": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "items": {
+                      "type": "object",
+                      "required": ["zone"],
+                      "additionalProperties": false,
+                      "properties": { "zone": { "type": "string", "minLength": 1, "maxLength": 64 }, "label": { "type": "string", "minLength": 1, "maxLength": 24 } }
+                    }
+                  },
+                  "date": { "type": "boolean" },
+                  "seconds": { "type": "boolean" },
+                  "offsets": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "activity" } } },
+          "then": {
+            "properties": {
+              "device": false,
+              "tap": false,
+              "hold": false,
+              "options": { "type": "object", "additionalProperties": false, "properties": { "items": { "type": "integer", "minimum": 1, "maximum": 20 } } }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "filter" } } },
+          "then": {
+            "properties": {
+              "device": false,
+              "options": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$" },
+                  "state": { "enum": ["on", "open", "offline", "battery", "any"] },
+                  "below": { "type": "integer", "minimum": 1, "maximum": 100 }
+                },
+                "dependentRequired": { "below": ["state"] },
+                "if": { "required": ["below"] },
+                "then": { "properties": { "state": { "const": "battery" } } }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "today" } } },
+          "then": {
+            "properties": {
+              "device": false,
+              "place": false,
+              "options": { "type": "object", "additionalProperties": false, "properties": { "items": { "type": "integer", "minimum": 1, "maximum": 20 } } }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "chores" } } },
+          "then": { "required": ["device"], "properties": { "place": false, "options": { "type": "object", "additionalProperties": false } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "radar" } } },
+          "then": {
+            "properties": {
+              "device": false,
+              "place": false,
+              "tap": false,
+              "hold": false,
+              "size": { "enum": ["wide", "large", "full"] },
+              "options": { "type": "object", "additionalProperties": false }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "map" } } },
+          "then": {
+            "properties": {
+              "device": false,
+              "place": false,
+              "tap": false,
+              "hold": false,
+              "size": { "enum": ["wide", "large", "full"] },
+              "options": { "type": "object", "additionalProperties": false }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "agenda" } } },
+          "then": {
+            "properties": {
+              "device": false,
+              "place": false,
+              "options": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": { "days": { "type": "integer", "minimum": 1, "maximum": 2 }, "items": { "type": "integer", "minimum": 1, "maximum": 20 } }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "camera" } } },
+          "then": { "required": ["device"], "properties": { "place": false, "options": { "type": "object", "additionalProperties": false } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "plan" } } },
+          "then": {
+            "properties": {
+              "device": false,
+              "place": false,
+              "tap": false,
+              "hold": false,
+              "size": { "enum": ["large", "full"] },
+              "options": { "type": "object", "additionalProperties": false }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "web" } } },
+          "then": {
+            "required": ["options"],
+            "properties": {
+              "device": false,
+              "place": false,
+              "tap": false,
+              "hold": false,
+              "size": { "enum": ["wide", "large", "full"] },
+              "options": {
+                "type": "object",
+                "required": ["url"],
+                "additionalProperties": false,
+                "properties": { "url": { "type": "string", "maxLength": 1024, "pattern": "^https://[^\\s\\\\/?#@]+([/?#][^\\s\\\\]*)?$" } }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "marketplace" } } },
+          "then": {
+            "required": ["options"],
+            "properties": {
+              "device": false,
+              "place": false,
+              "tap": false,
+              "hold": false,
+              "options": {
+                "type": "object",
+                "required": ["item"],
+                "additionalProperties": false,
+                "properties": {
+                  "item": {
+                    "type": "string",
+                    "maxLength": 104,
+                    "pattern": "^[a-z0-9][a-z0-9_-]{0,38}\\.[a-z][a-z0-9_]{0,63}$",
+                    "not": { "pattern": "^my_home\\." },
+                    "description": "The card, by its item in the marketplace; no card of the home's own, which others do not have."
+                  },
+                  "devices": {
+                    "type": "object",
+                    "maxProperties": 8,
+                    "propertyNames": { "pattern": "^[a-z][a-z0-9_]{0,31}$" },
+                    "additionalProperties": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "$ref": "#/$defs/filled" } }
+                  },
+                  "settings": {
+                    "type": "object",
+                    "maxProperties": 12,
+                    "propertyNames": { "pattern": "^[a-z][a-z0-9_]{0,31}$" },
+                    "additionalProperties": { "type": ["string", "number", "boolean"], "maxLength": 200 }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "action": {
+      "description": "What a tap or a hold does: switch or open the device, or run a routine or a scene. None opens another page, which is not shared with this one.",
+      "oneOf": [
+        { "type": "object", "required": ["action"], "additionalProperties": false, "properties": { "action": { "enum": ["switch", "open"] } } },
+        {
+          "type": "object",
+          "required": ["action"],
+          "additionalProperties": false,
+          "properties": { "action": { "const": "run" }, "routine": { "$ref": "#/$defs/filled" }, "scene": { "$ref": "#/$defs/filled" } },
+          "minProperties": 2,
+          "maxProperties": 2
+        }
+      ]
+    },
+    "condition": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "people": { "enum": ["someone_home", "nobody_home", "everyone_asleep", "visitors_home", "on_holiday"] },
+        "sun": { "enum": ["down", "up"] },
+        "value": { "$ref": "#/$defs/value_test" },
+        "time": { "$ref": "#/$defs/time" },
+        "mode": { "enum": ["home", "away", "night", "holiday"] },
+        "screen": { "enum": ["phone", "wide", "panel"] },
+        "all": { "type": "array", "minItems": 1, "maxItems": 5, "items": { "$ref": "#/$defs/inner_condition" } },
+        "any": { "type": "array", "minItems": 1, "maxItems": 5, "items": { "$ref": "#/$defs/inner_condition" } }
+      },
+      "description": "When a card shows, as `CardCondition` in the API, at most five tests in all; none names a person or a group."
+    },
+    "inner_condition": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "people": { "enum": ["someone_home", "nobody_home", "everyone_asleep", "visitors_home", "on_holiday"] },
+        "sun": { "enum": ["down", "up"] },
+        "value": { "$ref": "#/$defs/value_test" },
+        "time": { "$ref": "#/$defs/time" },
+        "mode": { "enum": ["home", "away", "night", "holiday"] },
+        "screen": { "enum": ["phone", "wide", "panel"] },
+        "all": { "type": "array", "minItems": 1, "maxItems": 5, "items": { "$ref": "#/$defs/test" } },
+        "any": { "type": "array", "minItems": 1, "maxItems": 5, "items": { "$ref": "#/$defs/test" } }
+      }
+    },
+    "test": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "people": { "enum": ["someone_home", "nobody_home", "everyone_asleep", "visitors_home", "on_holiday"] },
+        "sun": { "enum": ["down", "up"] },
+        "value": { "$ref": "#/$defs/value_test" },
+        "time": { "$ref": "#/$defs/time" },
+        "mode": { "enum": ["home", "away", "night", "holiday"] },
+        "screen": { "enum": ["phone", "wide", "panel"] }
+      }
+    },
+    "value_test": {
+      "type": "object",
+      "required": ["device", "capability", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "device": { "$ref": "#/$defs/filled" },
+        "capability": { "$ref": "common.schema.json#/$defs/capability_id" },
+        "value": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "above": { "type": "number" },
+        "below": { "type": "number" },
+        "equals": { "type": ["string", "boolean"], "maxLength": 64 }
+      },
+      "minProperties": 4,
+      "maxProperties": 4
+    },
+    "time": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "from": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+        "to": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+        "days": { "type": "array", "minItems": 1, "maxItems": 7, "uniqueItems": true, "items": { "enum": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] } }
+      },
+      "minProperties": 1,
+      "dependentRequired": { "from": ["to"], "to": ["from"] }
+    }
+  }
+}

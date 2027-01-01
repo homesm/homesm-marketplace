@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "type": "page",
+  "id": "p",
+  "name": "A page",
+  "blanks": [],
+  "cards": [
+    {
+      "type": "device",
+      "device": "d_kitchen1"
+    }
+  ]
+}

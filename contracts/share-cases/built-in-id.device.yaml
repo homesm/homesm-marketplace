@@ -1,0 +1,46 @@
+# A plug with Tasmota firmware, reached over its HTTP interface. Tasmota does
+# not report over HTTP by itself, so the module asks every 30 seconds.
+format: 1
+id: tasmota.plug_with_energy_http
+maker: Tasmota
+model: Plug with energy monitoring
+title: Tasmota plug with energy monitoring (HTTP)
+protocol: http
+kind: plug
+settings:
+  host: {type: string, format: hostname, title: Address of the plug}
+  password: {type: string, format: password, title: Web password, description: Leave empty if none is set.}
+connection:
+  http: {base: "http://{host}", auth: basic, user: admin, password: "{password}", timeout: PT5S}
+polls:
+  - id: power_state
+    every: PT30S
+    http: {method: GET, path: /cm?cmnd=Power}
+  - id: energy
+    every: PT30S
+    http: {method: GET, path: "/cm?cmnd=Status%208"}
+parts:
+  - id: main
+    capabilities:
+      - capability: onoff
+        values:
+          "on":
+            http:
+              poll: power_state
+              pointer: /POWER
+              map: [{device: "ON", value: true}, {device: "OFF", value: false}]
+        commands:
+          turn_on:
+            http: {method: GET, path: "/cm?cmnd=Power%20On"}
+          turn_off:
+            http: {method: GET, path: "/cm?cmnd=Power%20Off"}
+          toggle:
+            http: {method: GET, path: "/cm?cmnd=Power%20Toggle"}
+      - capability: power_measurement
+        values:
+          power: {http: {poll: energy, pointer: /StatusSNS/ENERGY/Power}}
+          voltage: {http: {poll: energy, pointer: /StatusSNS/ENERGY/Voltage}}
+          current: {http: {poll: energy, pointer: /StatusSNS/ENERGY/Current}}
+      - capability: energy_meter
+        values:
+          imported: {http: {poll: energy, pointer: /StatusSNS/ENERGY/Total, scale: 1000}}

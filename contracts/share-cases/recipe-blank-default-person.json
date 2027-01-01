@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "type": "recipe",
+  "id": "who_default",
+  "name": "Someone by default",
+  "blanks": [
+    {
+      "id": "light",
+      "title": "Which light",
+      "type": "part",
+      "capability": "onoff"
+    },
+    {
+      "id": "who",
+      "title": "Who",
+      "type": "person",
+      "default": {
+        "person": "u_ann"
+      }
+    }
+  ],
+  "rule": {
+    "format": 1,
+    "type": "rule",
+    "id": "who_default",
+    "name": "Someone by default",
+    "enabled": true,
+    "when": [
+      {
+        "id": "dusk",
+        "kind": "sun",
+        "event": "sunset"
+      }
+    ],
+    "then": [
+      {
+        "id": "on",
+        "do": "command",
+        "target": {
+          "blank": "light"
+        },
+        "capability": "onoff",
+        "command": "turn_on"
+      }
+    ],
+    "if": {
+      "fn": "person_home",
+      "args": [
+        {
+          "blank": "who"
+        }
+      ]
+    }
+  }
+}

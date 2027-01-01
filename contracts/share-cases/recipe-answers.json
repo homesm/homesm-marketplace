@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "type": "recipe",
+  "id": "answered",
+  "name": "Answered once",
+  "blanks": [
+    {
+      "id": "light",
+      "title": "Which light",
+      "type": "part",
+      "capability": "onoff"
+    }
+  ],
+  "rule": {
+    "format": 1,
+    "type": "rule",
+    "id": "answered",
+    "name": "Answered once",
+    "enabled": true,
+    "when": [
+      {
+        "id": "dusk",
+        "kind": "sun",
+        "event": "sunset"
+      }
+    ],
+    "then": [
+      {
+        "id": "on",
+        "do": "command",
+        "target": {
+          "blank": "light"
+        },
+        "capability": "onoff",
+        "command": "turn_on"
+      }
+    ],
+    "recipe_answers": {
+      "light": "d_hall"
+    }
+  }
+}

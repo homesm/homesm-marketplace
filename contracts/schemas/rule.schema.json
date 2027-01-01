@@ -1,0 +1,3019 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://home-sm.com/contracts/rule.schema.json",
+  "title": "A rule, routine, scene or recipe document, format 1",
+  "description": "What the rule editor builds and the core runs. The shape is checked here; types, units and references are checked by the core when the document is saved (docs/contracts/rules.md).",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/rule"
+    },
+    {
+      "$ref": "#/$defs/routine"
+    },
+    {
+      "$ref": "#/$defs/scene"
+    },
+    {
+      "$ref": "#/$defs/recipe"
+    }
+  ],
+  "$defs": {
+    "rule": {
+      "type": "object",
+      "required": [
+        "format",
+        "type",
+        "id",
+        "name",
+        "enabled",
+        "when",
+        "then"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": 1
+        },
+        "type": {
+          "const": "rule"
+        },
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "archived": {
+          "type": "boolean",
+          "description": "Put away in the archive: the rule is off (enabled false), does not run, cannot be turned on and is left out of rule health until it is taken out (the field left out)."
+        },
+        "mode": {
+          "$ref": "#/$defs/mode"
+        },
+        "variables": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/variable"
+          },
+          "maxItems": 50
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/trigger"
+          },
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "if": {
+          "$ref": "#/$defs/expr"
+        },
+        "then": {
+          "$ref": "#/$defs/steps"
+        },
+        "recipe": {
+          "type": "string",
+          "description": "The recipe this rule was made from, if any."
+        },
+        "cooldown": {
+          "$ref": "#/$defs/duration",
+          "description": "Its triggers start it at most once in this long."
+        },
+        "quiet_hours": {
+          "enum": [
+            "ignore"
+          ],
+          "description": "ignore: the home's quiet hours leave its commands and notifications as they are, and those of the routines and scenes it runs. A rule whose triggers watch smoke, carbon monoxide, a water leak, an alarm panel or a siren ignores them without it."
+        },
+        "labels": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "description": "A person's labels, to group documents in lists; each once in any case."
+        },
+        "frames": {
+          "$ref": "#/$defs/frames"
+        },
+        "recipe_answers": {
+          "type": "object",
+          "description": "The answers its recipe was given, kept to make it again when the recipe changes; at most 8 KiB."
+        }
+      }
+    },
+    "routine": {
+      "type": "object",
+      "required": [
+        "format",
+        "type",
+        "id",
+        "name",
+        "steps"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": 1
+        },
+        "type": {
+          "const": "routine"
+        },
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "mode": {
+          "$ref": "#/$defs/mode"
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/variable"
+          },
+          "maxItems": 20
+        },
+        "variables": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/variable"
+          },
+          "maxItems": 50
+        },
+        "steps": {
+          "$ref": "#/$defs/steps"
+        },
+        "labels": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "description": "A person's labels, to group documents in lists; each once in any case."
+        },
+        "frames": {
+          "$ref": "#/$defs/frames"
+        }
+      }
+    },
+    "scene": {
+      "type": "object",
+      "required": [
+        "format",
+        "type",
+        "id",
+        "name",
+        "settings"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": 1
+        },
+        "type": {
+          "const": "scene"
+        },
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "settings": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "required": [
+              "target",
+              "capability",
+              "command"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "target": {
+                "$ref": "#/$defs/target"
+              },
+              "capability": {
+                "$ref": "common.schema.json#/$defs/capability_id"
+              },
+              "command": {
+                "type": "string"
+              },
+              "args": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/$defs/expr"
+                }
+              }
+            }
+          }
+        },
+        "labels": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "description": "A person's labels, to group documents in lists; each once in any case."
+        }
+      }
+    },
+    "frames": {
+      "type": "array",
+      "maxItems": 20,
+      "description": "Named, coloured boxes around steps in the Flow view; runs ignore them.",
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "color",
+          "steps"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "color": {
+            "enum": [
+              "grey",
+              "blue",
+              "green",
+              "yellow",
+              "orange",
+              "red",
+              "purple"
+            ]
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "items": {
+              "type": "string"
+            },
+            "description": "Ids of the document's own steps."
+          }
+        }
+      }
+    },
+    "mode": {
+      "description": "What happens when a rule triggers while it is still running.",
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "ignore",
+            "restart",
+            "queue",
+            "parallel"
+          ]
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "description": "queue: runs that may wait; parallel: runs at once. 10 when left out."
+        }
+      }
+    },
+    "variable": {
+      "type": "object",
+      "required": [
+        "name",
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,31}$"
+        },
+        "type": {
+          "$ref": "#/$defs/type"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "initial": {
+          "$ref": "#/$defs/expr"
+        },
+        "title": {
+          "type": "string"
+        }
+      }
+    },
+    "type": {
+      "enum": [
+        "boolean",
+        "number",
+        "integer",
+        "text",
+        "enum",
+        "instant",
+        "duration",
+        "time_of_day",
+        "color",
+        "person",
+        "list"
+      ]
+    },
+    "value_ref": {
+      "description": "A value of a device part's capability, by stable ids.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "device",
+            "part",
+            "capability",
+            "value"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "device": {
+              "type": "string",
+              "pattern": "^d_[a-z0-9_]{1,62}$"
+            },
+            "part": {
+              "type": "string"
+            },
+            "capability": {
+              "$ref": "common.schema.json#/$defs/capability_id"
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/blank"
+        }
+      ]
+    },
+    "target": {
+      "description": "Whom a command or a wait is about: one device part, or every part of a kind in a place.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "device",
+            "part"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "device": {
+              "type": "string",
+              "pattern": "^d_[a-z0-9_]{1,62}$"
+            },
+            "part": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "place",
+            "kind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "place": {
+              "type": "string",
+              "pattern": "^p_[a-z0-9_]{1,62}$"
+            },
+            "kind": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "include_inner_places": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "trigger"
+          ],
+          "additionalProperties": false,
+          "description": "The device part whose value or event started this run.",
+          "properties": {
+            "trigger": {
+              "const": "part"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/blank"
+        }
+      ]
+    },
+    "trigger": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,32}$"
+        },
+        "kind": {
+          "enum": [
+            "value_changes",
+            "becomes_true",
+            "event",
+            "time",
+            "sun",
+            "presence",
+            "system",
+            "webhook",
+            "best_hours",
+            "home_mode",
+            "message",
+            "calendar"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "value_changes"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/value_ref"
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "place",
+                      "kind",
+                      "capability",
+                      "value"
+                    ],
+                    "additionalProperties": false,
+                    "description": "The value on every part of a kind in a place, each on its own; only a value_changes trigger watches one.",
+                    "properties": {
+                      "place": {
+                        "type": "string",
+                        "pattern": "^p_[a-z0-9_]{1,62}$"
+                      },
+                      "kind": {
+                        "$ref": "common.schema.json#/$defs/id"
+                      },
+                      "include_inner_places": {
+                        "type": "boolean"
+                      },
+                      "capability": {
+                        "$ref": "common.schema.json#/$defs/capability_id"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                ]
+              },
+              "from": {
+                "$ref": "#/$defs/expr"
+              },
+              "to": {
+                "$ref": "#/$defs/expr"
+              },
+              "for": {
+                "$ref": "#/$defs/duration"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "becomes_true"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "expr"
+            ],
+            "properties": {
+              "expr": {
+                "$ref": "#/$defs/expr"
+              },
+              "for": {
+                "$ref": "#/$defs/duration"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "event"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "target",
+              "capability",
+              "event"
+            ],
+            "properties": {
+              "target": {
+                "$ref": "#/$defs/target"
+              },
+              "capability": {
+                "$ref": "common.schema.json#/$defs/capability_id"
+              },
+              "event": {
+                "type": "string"
+              },
+              "data": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/$defs/expr"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "time"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "at"
+            ],
+            "properties": {
+              "at": {
+                "description": "A time of day, or a value of the home that holds one: a time of day (on the days, at that time) or an instant (once, at it).",
+                "oneOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/time_of_day"
+                  },
+                  {
+                    "$ref": "#/$defs/value_ref"
+                  }
+                ]
+              },
+              "days": {
+                "type": "array",
+                "description": "The days it fires on: days of the week, and day types (docs/contracts/rules.md, \"Day types\"): a day counts when its weekday is listed or one of the day types listed holds on it for the home, so [\"workday\"] is every workday and [\"sat\", \"public_holiday\"] every Saturday and public holiday. Every day when left out.",
+                "items": {
+                  "oneOf": [
+                    {
+                      "enum": [
+                        "mon",
+                        "tue",
+                        "wed",
+                        "thu",
+                        "fri",
+                        "sat",
+                        "sun"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/day_type"
+                    }
+                  ]
+                },
+                "uniqueItems": true,
+                "maxItems": 14
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "sun"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "event"
+            ],
+            "properties": {
+              "event": {
+                "enum": [
+                  "sunrise",
+                  "sunset",
+                  "dawn",
+                  "dusk"
+                ]
+              },
+              "offset": {
+                "type": "string",
+                "pattern": "^-?P(?!$)(T(?=\\d)(\\d+H)?(\\d+M)?(\\d+S)?)$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "presence"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "who",
+              "change",
+              "place"
+            ],
+            "properties": {
+              "who": {
+                "description": "anyone: the people who live here (residents); everyone: the last of them to arrive or to leave; visitors: the people who visit; or a list of people.",
+                "oneOf": [
+                  {
+                    "enum": [
+                      "anyone",
+                      "everyone",
+                      "visitors"
+                    ]
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^u_[a-z0-9_]{1,62}$"
+                    },
+                    "minItems": 1
+                  }
+                ]
+              },
+              "which": {
+                "description": "each (the default): every change of one of them; first: the first of them, when none was so before; last: the last of them, when then all are so. Only people whose presence is known count. everyone takes none.",
+                "enum": [
+                  "each",
+                  "first",
+                  "last"
+                ]
+              },
+              "change": {
+                "description": "falls_asleep and wakes_up count only people at home.",
+                "enum": [
+                  "arrives",
+                  "leaves",
+                  "falls_asleep",
+                  "wakes_up"
+                ]
+              },
+              "place": {
+                "description": "Where: the home (its place, p_…), or one of the home's zones (z_…), which a person arrives at when the place of their phone, tracker or car comes into its circle and leaves when it goes out of it. With a zone, falls_asleep and wakes_up are refused.",
+                "type": "string",
+                "pattern": "^(p|z)_[a-z0-9_]{1,62}$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "system"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "event"
+            ],
+            "properties": {
+              "event": {
+                "enum": [
+                  "started",
+                  "module_failed",
+                  "module_recovered",
+                  "device_unavailable",
+                  "device_available",
+                  "device_left"
+                ]
+              },
+              "module": {
+                "type": "string"
+              },
+              "device": {
+                "type": "string",
+                "pattern": "^d_[a-z0-9_]{1,62}$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "webhook"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "webhook"
+            ],
+            "properties": {
+              "webhook": {
+                "type": "string",
+                "pattern": "^w_[A-Za-z0-9_-]{16,64}$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "best_hours"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "device",
+              "capability",
+              "value",
+              "pick",
+              "hours",
+              "until"
+            ],
+            "description": "The best hours of a forecast: of the device's parts now, hour_1, … (each with starts), the hours with the lowest or highest value in a stretch of the day ending at until (from from, or a day before). Fires at the start of each chosen hour, or once at the start of the chosen hours in_a_row.",
+            "properties": {
+              "device": {
+                "type": "string",
+                "pattern": "^d_[a-z0-9_]{1,62}$"
+              },
+              "capability": {
+                "$ref": "common.schema.json#/$defs/capability_id"
+              },
+              "value": {
+                "type": "string"
+              },
+              "pick": {
+                "enum": [
+                  "lowest",
+                  "highest"
+                ]
+              },
+              "hours": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 24
+              },
+              "in_a_row": {
+                "type": "boolean"
+              },
+              "from": {
+                "$ref": "common.schema.json#/$defs/time_of_day"
+              },
+              "until": {
+                "$ref": "common.schema.json#/$defs/time_of_day"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "home_mode"
+              }
+            }
+          },
+          "then": {
+            "description": "The home's mode changes, from a mode, to a mode, or either; neither given, any change.",
+            "properties": {
+              "from": {
+                "$ref": "#/$defs/home_mode"
+              },
+              "to": {
+                "$ref": "#/$defs/home_mode"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "message"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "in"
+            ],
+            "description": "Someone wrote a message the home hears: in a conversation set to hear everything written there, or said to the home (with @Home, or as a reply to one of the home's messages). Fires once, when the message is stored; never for a message by the home, one written at a wall panel, an edit, a removal, a reaction, a pin, a press of a button, a reply that a waiting send_message takes as its answer, a message that waited more than 10 minutes before it arrived, or while chat is off.",
+            "properties": {
+              "in": {
+                "description": "home: the conversation Family; a conversation by its id (the home must be a member); any: any conversation the home is in and the person who last saved the rule is a member of.",
+                "oneOf": [
+                  {
+                    "enum": [
+                      "home",
+                      "any"
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/conversation_id"
+                  }
+                ]
+              },
+              "from": {
+                "$ref": "#/$defs/people_and_groups",
+                "maxItems": 20,
+                "description": "The writers it fires for: people and groups of people (a group's people when the message is stored). Left out: any member. Naming someone vouches for them: the run's commands go as any rule's do, without the writer's own right (docs/contracts/rules.md, \"The person behind a run\")."
+              },
+              "words": {
+                "$ref": "#/$defs/message_words"
+              },
+              "with_picture": {
+                "type": "boolean",
+                "description": "true: only a message with a picture; false: only one without. Left out: either."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "calendar"
+              }
+            }
+          },
+          "then": {
+            "description": "A calendar event (docs/contracts/rules.md, \"Calendars in rules\"): an event starts or ends, with an offset of 30 days before to 24 hours after; a day before or after it at a time of day; its own reminder is due; it is added, changed or removed in its calendar's store; a person becomes busy or free; the day's type changes. The filters choose the events: calendars (every calendar the rule may read when left out), people, tags, place, all day or timed, busy, status, words in the title, and the events rules made. catch_up says what happens to a moment that passed while the core was stopped.",
+            "required": [
+              "moment"
+            ],
+            "properties": {
+              "calendars": {
+                "type": "array",
+                "maxItems": 20,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^(d_[a-z0-9_]{1,62}|holidays:[A-Za-z0-9:_-]{2,40})$"
+                },
+                "description": "The calendars it watches: devices, and the home's holiday layers (holidays:<area>); every calendar the rule may read when left out, the home's holiday layers included. A rule with a step on a lock, a door or the alarm names them, each a calendar kept in HomeSM that an administrator marked trusted or one of the home's holiday layers."
+              },
+              "moment": {
+                "enum": [
+                  "starts",
+                  "ends",
+                  "day",
+                  "reminder",
+                  "added",
+                  "changed",
+                  "removed",
+                  "busy",
+                  "free",
+                  "day_type"
+                ]
+              },
+              "offset": {
+                "type": "string",
+                "pattern": "^-?P(?!$)(\\d+D)?(T(?=\\d)(\\d+H)?(\\d+M)?(\\d+S)?)?$",
+                "description": "starts, ends: before (-) or after the moment; from -P30D to PT24H, none when left out."
+              },
+              "of": {
+                "enum": [
+                  "starts",
+                  "ends"
+                ],
+                "description": "day: the day of the event's start (the default) or of its end."
+              },
+              "day": {
+                "type": "integer",
+                "minimum": -30,
+                "maximum": 1,
+                "description": "day: days from that day: -1 the day before, 0 the day itself, 1 the day after."
+              },
+              "at": {
+                "$ref": "common.schema.json#/$defs/time_of_day",
+                "description": "day: the time of day, in the home's time zone."
+              },
+              "fields": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "description": "changed: only when one of these changed; any change when left out.",
+                "items": {
+                  "enum": [
+                    "title",
+                    "starts",
+                    "ends",
+                    "all_day",
+                    "place",
+                    "people",
+                    "tags",
+                    "status",
+                    "busy",
+                    "notes",
+                    "repeat",
+                    "reminders"
+                  ]
+                }
+              },
+              "person": {
+                "type": "string",
+                "pattern": "^u_[a-z0-9_]{1,62}$",
+                "description": "busy, free: whose time; day_type: whose day (the home's when left out)."
+              },
+              "gap": {
+                "type": "string",
+                "pattern": "^PT(?=\\d)(\\d+H)?(\\d+M)?$",
+                "description": "busy, free: free time shorter than this between two events counts as busy; up to PT2H, PT0M when left out."
+              },
+              "to": {
+                "$ref": "#/$defs/day_type",
+                "description": "day_type: only when the day becomes this type; any change when left out."
+              },
+              "events": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 20,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "description": "The events an action is attached to, by their iCalendar UID (docs/contracts/rules.md, \"Protected devices\"): only they fire it, whatever their text says, and its steps on devices run with the rights of the person who saved the rule."
+              },
+              "people": {
+                "type": "array",
+                "maxItems": 10,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^u_[a-z0-9_]{1,62}$"
+                },
+                "description": "Events for one of these people."
+              },
+              "tags": {
+                "type": "array",
+                "maxItems": 10,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 32
+                },
+                "description": "Events with one of these tags."
+              },
+              "place": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "Events whose place holds this text, in any case."
+              },
+              "all_day": {
+                "type": "boolean",
+                "description": "true: events of whole days only; false: timed events only."
+              },
+              "busy": {
+                "type": "boolean",
+                "description": "true: events that count as busy only; false: free ones only."
+              },
+              "status": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "confirmed",
+                    "tentative",
+                    "cancelled"
+                  ]
+                },
+                "description": "confirmed and tentative when left out."
+              },
+              "words": {
+                "type": "object",
+                "required": [
+                  "match",
+                  "words"
+                ],
+                "additionalProperties": false,
+                "description": "Words in the title, in any case: any of them, all of them, or none of them.",
+                "properties": {
+                  "match": {
+                    "enum": [
+                      "any",
+                      "all",
+                      "none"
+                    ]
+                  },
+                  "words": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 50
+                    }
+                  }
+                }
+              },
+              "skip": {
+                "enum": [
+                  "this_rule",
+                  "any_rule",
+                  "none"
+                ],
+                "description": "Events made by this rule (the default), by any rule, or none left out."
+              },
+              "catch_up": {
+                "type": "object",
+                "required": [
+                  "policy"
+                ],
+                "additionalProperties": false,
+                "description": "A moment that passed while the core was stopped: skip it, or run it late within within (PT15M when left out, at most PT120M). late within PT15M when left out.",
+                "properties": {
+                  "policy": {
+                    "enum": [
+                      "skip",
+                      "late"
+                    ]
+                  },
+                  "within": {
+                    "type": "string",
+                    "pattern": "^PT(?=\\d)(\\d+H)?(\\d+M)?$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "conversation_id": {
+      "description": "A conversation of chat, by the id the core made (cv_…).",
+      "type": "string",
+      "pattern": "^cv_[a-z0-9]{1,30}$"
+    },
+    "people_and_groups": {
+      "description": "People (u_…) and groups of people (g_…), each once.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(u|g)_[a-z0-9_]{1,62}$"
+      }
+    },
+    "message_words": {
+      "description": "Words a message must have, any of which matches, after one fold (lower case, accents taken off, runs of spaces as one): contains, where a word of the message begins (\"late\" matches \"later\", not \"plate\"); starts_with and equals, the whole text without the mention of the home. Exactly one of the three.",
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "contains": {
+          "$ref": "#/$defs/message_word_list"
+        },
+        "starts_with": {
+          "$ref": "#/$defs/message_word_list"
+        },
+        "equals": {
+          "$ref": "#/$defs/message_word_list"
+        }
+      }
+    },
+    "message_word_list": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      }
+    },
+    "picture": {
+      "description": "A camera's still picture: from this camera part (with camera and its feature snapshot), the part that fired, or a recipe's blank of a part.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "device",
+            "part"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "device": {
+              "type": "string",
+              "pattern": "^d_[a-z0-9_]{1,62}$"
+            },
+            "part": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "trigger"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "trigger": {
+              "const": "part"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/blank"
+        }
+      ]
+    },
+    "actions": {
+      "description": "Up to three buttons: each runs a routine (its id routine.<id>, as a notification's action has; it runs with the person who pressed it as the run's person and does not end the step's wait), or gives an answer (its id).",
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "label",
+              "routine"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "maxLength": 30
+              },
+              "routine": {
+                "$ref": "common.schema.json#/$defs/id"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "label",
+              "answer"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "maxLength": 30
+              },
+              "answer": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,31}$"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "day_type": {
+      "description": "What kind of day it is, the most specific first (docs/contracts/rules.md, \"Day types\").",
+      "enum": [
+        "vacation",
+        "day_off",
+        "public_holiday",
+        "half_day",
+        "school_holiday",
+        "weekend",
+        "workday"
+      ]
+    },
+    "home_mode": {
+      "description": "The home's mode (docs/contracts/api.md, \"The home's mode\").",
+      "enum": [
+        "home",
+        "away",
+        "night",
+        "holiday"
+      ]
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/step"
+      },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "step": {
+      "type": "object",
+      "required": [
+        "id",
+        "do"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,32}$"
+        },
+        "do": {
+          "enum": [
+            "command",
+            "delay",
+            "wait_until",
+            "wait_for",
+            "if",
+            "repeat",
+            "parallel",
+            "set",
+            "run_routine",
+            "apply_scene",
+            "notify",
+            "say",
+            "stop",
+            "snapshot",
+            "restore",
+            "presence",
+            "switch_rule",
+            "ask_ai",
+            "stop_runs",
+            "set_home_mode",
+            "web_request",
+            "send_message"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "on_failure": {
+          "enum": [
+            "stop",
+            "continue"
+          ],
+          "description": "What to do when the step fails: a command, say, apply_scene or restore that ends failed or unknown, a run_routine whose routine does not finish, ask_ai and web_request without an answer, a send_message that writes nothing (chat_off, not_member, limit_reached, failed), a step whose value has no result. continue, the default, goes on and the run ends finished_with_problems; stop ends the run as an error."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "A person's note on the step; it changes nothing."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "command"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "target",
+              "capability",
+              "command"
+            ],
+            "properties": {
+              "target": {
+                "$ref": "#/$defs/target"
+              },
+              "capability": {
+                "$ref": "common.schema.json#/$defs/capability_id"
+              },
+              "command": {
+                "type": "string"
+              },
+              "args": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/$defs/expr"
+                }
+              },
+              "wait_for_outcome": {
+                "type": "boolean"
+              },
+              "timeout": {
+                "$ref": "#/$defs/duration"
+              },
+              "retry": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "times",
+                  "gap"
+                ],
+                "properties": {
+                  "times": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "gap": {
+                    "$ref": "#/$defs/duration"
+                  }
+                }
+              },
+              "failed": {
+                "$ref": "#/$defs/steps"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "delay"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "for"
+            ],
+            "properties": {
+              "for": {
+                "$ref": "#/$defs/expr"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "wait_until"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "expr",
+              "timeout"
+            ],
+            "properties": {
+              "expr": {
+                "$ref": "#/$defs/expr"
+              },
+              "for": {
+                "$ref": "#/$defs/duration"
+              },
+              "timeout": {
+                "$ref": "#/$defs/duration"
+              },
+              "on_timeout": {
+                "enum": [
+                  "continue",
+                  "stop"
+                ]
+              },
+              "timed_out": {
+                "$ref": "#/$defs/steps"
+              },
+              "reminder": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "after",
+                  "steps"
+                ],
+                "properties": {
+                  "after": {
+                    "$ref": "#/$defs/duration"
+                  },
+                  "steps": {
+                    "$ref": "#/$defs/steps"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "wait_for"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "trigger",
+              "timeout"
+            ],
+            "properties": {
+              "trigger": {
+                "$ref": "#/$defs/trigger"
+              },
+              "timeout": {
+                "$ref": "#/$defs/duration"
+              },
+              "on_timeout": {
+                "enum": [
+                  "continue",
+                  "stop"
+                ]
+              },
+              "timed_out": {
+                "$ref": "#/$defs/steps"
+              },
+              "reminder": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "after",
+                  "steps"
+                ],
+                "properties": {
+                  "after": {
+                    "$ref": "#/$defs/duration"
+                  },
+                  "steps": {
+                    "$ref": "#/$defs/steps"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "if"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "branches"
+            ],
+            "properties": {
+              "branches": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 10,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "when",
+                    "then"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "when": {
+                      "$ref": "#/$defs/expr"
+                    },
+                    "then": {
+                      "$ref": "#/$defs/steps"
+                    }
+                  }
+                }
+              },
+              "else": {
+                "$ref": "#/$defs/steps"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "repeat"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "steps"
+            ],
+            "oneOf": [
+              {
+                "required": [
+                  "count"
+                ]
+              },
+              {
+                "required": [
+                  "while"
+                ]
+              },
+              {
+                "required": [
+                  "until"
+                ]
+              },
+              {
+                "required": [
+                  "for_each"
+                ]
+              }
+            ],
+            "properties": {
+              "count": {
+                "$ref": "#/$defs/expr"
+              },
+              "while": {
+                "$ref": "#/$defs/expr"
+              },
+              "until": {
+                "$ref": "#/$defs/expr"
+              },
+              "for_each": {
+                "type": "object",
+                "required": [
+                  "items",
+                  "as"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "items": {
+                    "$ref": "#/$defs/expr"
+                  },
+                  "as": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                  }
+                }
+              },
+              "max": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              },
+              "steps": {
+                "$ref": "#/$defs/steps"
+              },
+              "timeout": {
+                "$ref": "#/$defs/duration"
+              },
+              "on_timeout": {
+                "enum": [
+                  "continue",
+                  "stop"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "parallel"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "branches"
+            ],
+            "properties": {
+              "branches": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 10,
+                "items": {
+                  "$ref": "#/$defs/steps"
+                },
+                "description": "The paths, run side by side."
+              },
+              "continue_after": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10,
+                "description": "How many paths must be done before the run goes on: 1 for the first, at most the number of paths. Left out, every path."
+              },
+              "others": {
+                "enum": [
+                  "finish",
+                  "stop"
+                ],
+                "description": "The paths still running when the run goes on: finish, the default, lets them run to their end in the background; stop stops them. Only with a continue_after below the number of paths."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "set"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "variable",
+              "value"
+            ],
+            "properties": {
+              "variable": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,31}$"
+              },
+              "value": {
+                "$ref": "#/$defs/expr"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "run_routine"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "routine"
+            ],
+            "properties": {
+              "routine": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "args": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/$defs/expr"
+                }
+              },
+              "wait": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "apply_scene"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "scene"
+            ],
+            "properties": {
+              "scene": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "transition": {
+                "$ref": "common.schema.json#/$defs/duration"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "notify"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "to",
+              "message"
+            ],
+            "properties": {
+              "to": {
+                "description": "everyone: the people who live here; everyone_home: those of them known to be at home; or people (u_…) and groups of people (g_…: the group's people when the step runs, groups inside it included), each person told once. Whoever answers becomes the run's person; being among them vouches for them as a message trigger's from does.",
+                "oneOf": [
+                  {
+                    "enum": [
+                      "everyone",
+                      "everyone_home"
+                    ]
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^(u|g)_[a-z0-9_]{1,62}$"
+                    },
+                    "minItems": 1
+                  }
+                ]
+              },
+              "title": {
+                "$ref": "#/$defs/text_parts"
+              },
+              "message": {
+                "$ref": "#/$defs/text_parts"
+              },
+              "importance": {
+                "enum": [
+                  "low",
+                  "normal",
+                  "high"
+                ]
+              },
+              "actions": {
+                "type": "array",
+                "maxItems": 3,
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "label",
+                        "routine"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "maxLength": 30
+                        },
+                        "routine": {
+                          "$ref": "common.schema.json#/$defs/id"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "label",
+                        "answer"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "maxLength": 30
+                        },
+                        "answer": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "wait": {
+                "$ref": "#/$defs/duration",
+                "description": "Wait this long for an answer; the answer, or nothing, goes into answer_into."
+              },
+              "answer_into": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,31}$"
+              },
+              "picture": {
+                "description": "A still picture to go with the notification to the channels that attach one: from this camera part (with camera and its feature snapshot), or the part that fired.",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "device",
+                      "part"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "device": {
+                        "type": "string",
+                        "pattern": "^d_[a-z0-9_]{1,62}$"
+                      },
+                      "part": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "trigger"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "trigger": {
+                        "const": "part"
+                      }
+                    }
+                  },
+                  {
+                    "$ref": "#/$defs/blank"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "say"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "text",
+              "voice",
+              "on"
+            ],
+            "properties": {
+              "text": {
+                "$ref": "#/$defs/text_parts",
+                "description": "What is said, as plain text and values; at most 1,000 characters once the values are in (more is cut, and the trace says so)."
+              },
+              "voice": {
+                "description": "The voice that speaks: a part with speech (of a voice device), the part that fired, or a blank.",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "device",
+                      "part"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "device": {
+                        "type": "string",
+                        "pattern": "^d_[a-z0-9_]{1,62}$"
+                      },
+                      "part": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "trigger"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "trigger": {
+                        "const": "part"
+                      }
+                    }
+                  },
+                  {
+                    "$ref": "#/$defs/blank"
+                  }
+                ]
+              },
+              "voice_name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "description": "One of the voice part's voices (the options of its limit voice) to speak in, instead of the part's own."
+              },
+              "on": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/target"
+                },
+                "minItems": 1,
+                "maxItems": 8,
+                "description": "The players that say it, all at once: parts with media_playback and its feature play_url, or groups of them."
+              },
+              "volume": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "The volume in percent each player says it at; the volume before is put back once the clip has played."
+              },
+              "retry": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "times",
+                  "gap"
+                ],
+                "properties": {
+                  "times": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "gap": {
+                    "$ref": "#/$defs/duration"
+                  }
+                }
+              },
+              "failed": {
+                "$ref": "#/$defs/steps"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "stop"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "error": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "snapshot"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "targets",
+              "capabilities",
+              "into"
+            ],
+            "properties": {
+              "targets": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/target"
+                },
+                "minItems": 1,
+                "maxItems": 50
+              },
+              "capabilities": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/capability_id"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "into": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,31}$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "restore"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "from"
+            ],
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,31}$"
+              },
+              "transition": {
+                "$ref": "#/$defs/duration"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "presence"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "person",
+              "set"
+            ],
+            "properties": {
+              "person": {
+                "description": "A person, or everyone_home: every resident at home.",
+                "oneOf": [
+                  {
+                    "const": "everyone_home"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^u_[a-z0-9_]{1,62}$"
+                  }
+                ]
+              },
+              "set": {
+                "description": "home, away, asleep (which makes the person home) or awake.",
+                "enum": [
+                  "home",
+                  "away",
+                  "asleep",
+                  "awake"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "switch_rule"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "rule",
+              "on"
+            ],
+            "properties": {
+              "rule": {
+                "$ref": "common.schema.json#/$defs/id",
+                "description": "The rule to turn on or off; not the rule itself."
+              },
+              "on": {
+                "type": "boolean",
+                "description": "true turns it on, false off (which stops its runs)."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "stop_runs"
+              }
+            }
+          },
+          "then": {
+            "oneOf": [
+              {
+                "required": [
+                  "rule"
+                ]
+              },
+              {
+                "required": [
+                  "routine"
+                ]
+              }
+            ],
+            "properties": {
+              "rule": {
+                "$ref": "common.schema.json#/$defs/id",
+                "description": "The rule whose runs in progress stop, and those waiting their turn; naming its own rule, its other runs."
+              },
+              "routine": {
+                "$ref": "common.schema.json#/$defs/id",
+                "description": "The routine whose runs in progress stop."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "set_home_mode"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "mode"
+            ],
+            "properties": {
+              "mode": {
+                "description": "home, away or night. A holiday is set with its days by a person, and while the home is on holiday the step changes nothing.",
+                "enum": [
+                  "home",
+                  "away",
+                  "night"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "ask_ai"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "ai",
+              "prompt",
+              "into"
+            ],
+            "properties": {
+              "ai": {
+                "description": "The AI model asked: a device's part with language_model, or a recipe's blank of one.",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "device",
+                      "part"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "device": {
+                        "type": "string",
+                        "pattern": "^d_[a-z0-9_]{1,62}$"
+                      },
+                      "part": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  {
+                    "$ref": "#/$defs/blank"
+                  }
+                ]
+              },
+              "prompt": {
+                "$ref": "#/$defs/text_parts",
+                "description": "The question, with values of the home in it: the only thing from the home sent to the AI model's service. At most 4,000 characters once its values are filled in."
+              },
+              "tools": {
+                "type": "array",
+                "maxItems": 4,
+                "uniqueItems": true,
+                "description": "MCP servers (devices with mcp_tools) whose tools the model may call before it answers; the rule's owner must be allowed to control each. Not in a recipe.",
+                "items": {
+                  "type": "string",
+                  "pattern": "^d_[a-z0-9_]{1,62}$"
+                }
+              },
+              "max_words": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 300,
+                "description": "Asks for an answer of at most this many words."
+              },
+              "into": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                "description": "The text variable the answer goes into."
+              },
+              "timeout": {
+                "$ref": "#/$defs/duration",
+                "description": "How long the run waits for the answer: at most 60 s, 30 s when left out."
+              },
+              "failed": {
+                "$ref": "#/$defs/steps",
+                "description": "The steps run when no answer comes, before on_failure applies."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "web_request"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "service",
+              "method"
+            ],
+            "properties": {
+              "service": {
+                "description": "The web service: a device's part with web_request (its address and secret header stay in the module), or a recipe's blank of one.",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "device",
+                      "part"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "device": {
+                        "type": "string",
+                        "pattern": "^d_[a-z0-9_]{1,62}$"
+                      },
+                      "part": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  {
+                    "$ref": "#/$defs/blank"
+                  }
+                ]
+              },
+              "method": {
+                "enum": [
+                  "GET",
+                  "POST",
+                  "PUT",
+                  "PATCH",
+                  "DELETE"
+                ]
+              },
+              "path": {
+                "$ref": "#/$defs/text_parts",
+                "description": "The address after the service's own (/rooms/{value}), its values percent-encoded; at most 1,000 characters with them."
+              },
+              "headers": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 8,
+                "description": "Plain headers; a secret one is the service's, set up in the module.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "value"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9-]{1,64}$"
+                    },
+                    "value": {
+                      "$ref": "#/$defs/text_parts"
+                    }
+                  }
+                }
+              },
+              "body": {
+                "$ref": "#/$defs/text_parts",
+                "description": "The body, its values written for its type (escaped in JSON, encoded in a form); at most 8,000 characters with them."
+              },
+              "content_type": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 100,
+                "description": "The body's type; application/json when left out."
+              },
+              "into": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                "description": "The text variable the answer's body goes into (its first 1,000 characters)."
+              },
+              "timeout": {
+                "$ref": "#/$defs/duration",
+                "description": "How long the run waits for the answer: at most 60 s, 10 s when left out."
+              },
+              "failed": {
+                "$ref": "#/$defs/steps",
+                "description": "The steps run when it fails (no answer, a status that is not 2xx), before on_failure applies."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "do": {
+                "const": "send_message"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "to",
+              "text"
+            ],
+            "description": "Writes a message as the home in a conversation of chat, and may wait for an answer. To tell people each on their own, a rule uses notify.",
+            "dependentRequired": {
+              "answer_into": [
+                "wait"
+              ],
+              "answered_by_into": [
+                "wait"
+              ],
+              "reply_into": [
+                "wait"
+              ]
+            },
+            "properties": {
+              "to": {
+                "description": "home: the conversation Family; a conversation by its id (the home must be a member); reply: the conversation of the message that started the run.",
+                "oneOf": [
+                  {
+                    "enum": [
+                      "home",
+                      "reply"
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/conversation_id"
+                  }
+                ]
+              },
+              "text": {
+                "$ref": "#/$defs/text_parts",
+                "description": "The message, as text and values: a number, a duration, an instant, a time of day or an option is shown in each reader's language and units; at most 4,000 characters once the values are in."
+              },
+              "mention": {
+                "description": "everyone: the conversation's members; or up to 10 people (u_…) and groups of people (g_…), who are alerted when they are members.",
+                "oneOf": [
+                  {
+                    "const": "everyone"
+                  },
+                  {
+                    "$ref": "#/$defs/people_and_groups",
+                    "maxItems": 10
+                  }
+                ]
+              },
+              "reply_to": {
+                "description": "trigger: the message that started the run; or a message this run sent, by the send_message step that wrote it.",
+                "oneOf": [
+                  {
+                    "const": "trigger"
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "step"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "step": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_]{1,32}$"
+                      }
+                    }
+                  }
+                ]
+              },
+              "picture": {
+                "$ref": "#/$defs/picture"
+              },
+              "actions": {
+                "$ref": "#/$defs/actions"
+              },
+              "wait": {
+                "$ref": "#/$defs/duration",
+                "description": "How long to wait for the first answer: a button's answer, or with reply_into a reply in words to this message, from someone whose answer counts. At most 7 days. A button that answers needs it; a routine's button does not."
+              },
+              "answer_into": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                "description": "The variable for the answer: one of the step's answers, the button pressed."
+              },
+              "answered_by_into": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                "description": "The variable for who gave the answer: a person."
+              },
+              "reply_into": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                "description": "The variable for the first reply in words to this message: text that carries words (at most 1,000 characters), written only into the conversation it came from unless that conversation allows passing them on."
+              },
+              "answer_from": {
+                "$ref": "#/$defs/people_and_groups",
+                "maxItems": 20,
+                "description": "The people and groups of people whose answer counts, at most 20; naming them vouches for them as from does. Left out: the people mentioned, else every member."
+              },
+              "quiet": {
+                "type": "boolean",
+                "description": "true: the message alerts nobody."
+              },
+              "failed": {
+                "$ref": "#/$defs/steps",
+                "description": "The steps run when it writes nothing (chat_off, not_member, limit_reached, failed), before on_failure applies."
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "text_parts": {
+      "description": "Text with values in it, as a list of plain text and expressions, so values are formatted for the reader's language and units.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "type": "string",
+                "maxLength": 500
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "expr"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "expr": {
+                "$ref": "#/$defs/expr"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "expr": {
+      "description": "A typed expression tree. Exactly one key says what the node is.",
+      "type": "object",
+      "minProperties": 1,
+      "oneOf": [
+        {
+          "required": [
+            "bool"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "bool": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "required": [
+            "number"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "number": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 500
+            }
+          }
+        },
+        {
+          "required": [
+            "option"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "option": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "required": [
+            "duration"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "duration": {
+              "$ref": "common.schema.json#/$defs/duration"
+            }
+          }
+        },
+        {
+          "required": [
+            "time_of_day"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "time_of_day": {
+              "$ref": "common.schema.json#/$defs/time_of_day"
+            }
+          }
+        },
+        {
+          "required": [
+            "color"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "color": {
+              "$ref": "common.schema.json#/$defs/color"
+            }
+          }
+        },
+        {
+          "required": [
+            "person"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "person": {
+              "type": "string",
+              "pattern": "^u_[a-z0-9_]{1,62}$"
+            }
+          }
+        },
+        {
+          "required": [
+            "place"
+          ],
+          "additionalProperties": false,
+          "description": "A place where a person may be, for person_at: the home (its place, p_…) or one of its zones (z_…).",
+          "properties": {
+            "place": {
+              "type": "string",
+              "pattern": "^(p|z)_[a-z0-9_]{1,62}$"
+            }
+          }
+        },
+        {
+          "required": [
+            "calendars"
+          ],
+          "additionalProperties": false,
+          "description": "Calendars, for the calendar functions: these devices and holiday layers (holidays:<area>), or every calendar the rule may read when the list is empty, the home's holiday layers included.",
+          "properties": {
+            "calendars": {
+              "type": "array",
+              "maxItems": 20,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^(d_[a-z0-9_]{1,62}|holidays:[A-Za-z0-9:_-]{2,40})$"
+              }
+            }
+          }
+        },
+        {
+          "required": [
+            "list"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "list": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/expr"
+              },
+              "maxItems": 50
+            }
+          }
+        },
+        {
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "$ref": "#/$defs/value_ref"
+            }
+          }
+        },
+        {
+          "required": [
+            "about",
+            "of"
+          ],
+          "additionalProperties": false,
+          "description": "Something about a value other than the value itself.",
+          "properties": {
+            "about": {
+              "enum": [
+                "unchanged_for",
+                "quality",
+                "observed_at"
+              ]
+            },
+            "of": {
+              "$ref": "#/$defs/value_ref"
+            }
+          }
+        },
+        {
+          "required": [
+            "history",
+            "of",
+            "over"
+          ],
+          "additionalProperties": false,
+          "description": "A figure from recorded history.",
+          "properties": {
+            "history": {
+              "enum": [
+                "mean",
+                "min",
+                "max",
+                "sum",
+                "change",
+                "median",
+                "spread"
+              ]
+            },
+            "of": {
+              "$ref": "#/$defs/value_ref"
+            },
+            "over": {
+              "$ref": "common.schema.json#/$defs/duration"
+            }
+          }
+        },
+        {
+          "required": [
+            "count",
+            "capability",
+            "value"
+          ],
+          "additionalProperties": false,
+          "description": "How many parts of a kind in a place have a value that matches.",
+          "properties": {
+            "count": {
+              "$ref": "#/$defs/target"
+            },
+            "capability": {
+              "$ref": "common.schema.json#/$defs/capability_id"
+            },
+            "value": {
+              "type": "string"
+            },
+            "equals": {
+              "$ref": "#/$defs/expr",
+              "description": "What the value must equal; true when left out."
+            }
+          }
+        },
+        {
+          "required": [
+            "names",
+            "capability",
+            "value"
+          ],
+          "additionalProperties": false,
+          "description": "The names of the devices whose part in a group has a value that matches, as a list of texts.",
+          "properties": {
+            "names": {
+              "$ref": "#/$defs/target"
+            },
+            "capability": {
+              "$ref": "common.schema.json#/$defs/capability_id"
+            },
+            "value": {
+              "type": "string"
+            },
+            "equals": {
+              "$ref": "#/$defs/expr",
+              "description": "What the value must equal; true when left out."
+            }
+          }
+        },
+        {
+          "required": [
+            "var"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "var": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,31}$"
+            }
+          }
+        },
+        {
+          "required": [
+            "trigger"
+          ],
+          "additionalProperties": false,
+          "description": "Facts about the trigger that started this run; `item` is the text of the list item behind a list's event; `text` the words of the message that started it (text that carries words), `conversation` its conversation (home for Family, else its cv_ id).",
+          "properties": {
+            "trigger": {
+              "enum": [
+                "id",
+                "at",
+                "value",
+                "previous_value",
+                "event",
+                "person",
+                "device",
+                "item",
+                "text",
+                "conversation",
+                "event_id",
+                "event_occurrence",
+                "event_title",
+                "event_starts",
+                "event_ends",
+                "event_all_day",
+                "event_place",
+                "event_calendar",
+                "event_calendar_id",
+                "event_people",
+                "event_tags",
+                "event_busy",
+                "event_kind",
+                "event_origin",
+                "event_lists"
+              ]
+            }
+          }
+        },
+        {
+          "required": [
+            "op",
+            "args"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "eq",
+                "ne",
+                "lt",
+                "le",
+                "gt",
+                "ge",
+                "between",
+                "and",
+                "or",
+                "not",
+                "add",
+                "sub",
+                "mul",
+                "div",
+                "min",
+                "max",
+                "abs",
+                "round",
+                "clamp",
+                "in",
+                "contains",
+                "starts_with",
+                "ends_with",
+                "lower",
+                "upper",
+                "length",
+                "join"
+              ]
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/expr"
+              },
+              "minItems": 1,
+              "maxItems": 10
+            }
+          }
+        },
+        {
+          "required": [
+            "fn"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "fn": {
+              "enum": [
+                "now",
+                "today_at",
+                "is_weekday",
+                "sun_is_up",
+                "anyone_home",
+                "everyone_away",
+                "everyone_home",
+                "everyone_asleep",
+                "person_home",
+                "person_asleep",
+                "person_at",
+                "people_home",
+                "visitors_home",
+                "on_holiday",
+                "in_time_range",
+                "random",
+                "quiet_hours",
+                "home_mode",
+                "calendar_has",
+                "next_event",
+                "events",
+                "busy",
+                "free_between",
+                "day_type",
+                "day_is",
+                "is_workday",
+                "public_holiday",
+                "school_day",
+                "list_items"
+              ]
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/expr"
+              },
+              "maxItems": 4
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/blank"
+        }
+      ]
+    },
+    "blank": {
+      "type": "object",
+      "required": [
+        "blank"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "blank": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,31}$"
+        }
+      },
+      "description": "A blank to be filled when a recipe is used. Allowed only inside a recipe."
+    },
+    "recipe": {
+      "type": "object",
+      "required": [
+        "format",
+        "type",
+        "id",
+        "name",
+        "blanks",
+        "rule"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": 1
+        },
+        "type": {
+          "const": "recipe"
+        },
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "blanks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "title",
+              "type"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,31}$"
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "type": {
+                "enum": [
+                  "part",
+                  "group",
+                  "value",
+                  "number",
+                  "duration",
+                  "time_of_day",
+                  "person",
+                  "option"
+                ]
+              },
+              "capability": {
+                "$ref": "common.schema.json#/$defs/capability_id",
+                "description": "For part, group and value: what the chosen part must have."
+              },
+              "kind": {
+                "$ref": "common.schema.json#/$defs/id",
+                "description": "For part and group: the kind offered first."
+              },
+              "unit": {
+                "type": "string"
+              },
+              "default": {
+                "$ref": "#/$defs/expr"
+              }
+            }
+          }
+        },
+        "rule": {
+          "$ref": "#/$defs/rule"
+        }
+      }
+    },
+    "duration": {
+      "description": "A duration, or a blank in a recipe.",
+      "oneOf": [
+        {
+          "$ref": "common.schema.json#/$defs/duration"
+        },
+        {
+          "$ref": "#/$defs/blank"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+# An Official item's host written out, sent a setting in a poll's path.
+format: 1
+id: acme.plug_cloud_path
+maker: Acme
+model: Plug One
+protocol: http
+kind: plug
+settings:
+  device: {type: string, title: Device number}
+connection:
+  http: {base: "https://api.example.com/v1"}
+polls:
+  - id: state
+    every: PT60S
+    http: {method: GET, path: "/status?d={device}"}
+parts:
+  - id: main
+    capabilities:
+      - capability: onoff
+        values:
+          "on": {http: {poll: state, pointer: /on}}
