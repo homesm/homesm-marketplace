@@ -1,0 +1,45 @@
+{
+ "format": 1,
+ "items": {
+  "homesm.eastron_sdm120": {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "sha256": "475a7c4925a522d9cf0d406711f8046cfbb9390f5a84f1daca73fbb178d1a627",
+     "size": 4608,
+     "issued": 1798840911
+    }
+   ]
+  },
+  "homesm.motion_light": {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "sha256": "381ebecc80a20ab2648b3a18ddaa5c8039aad715bb75de91b3baa33b4010f83a",
+     "size": 4608,
+     "issued": 1798840911
+    }
+   ]
+  },
+  "homesm.tasmota_plug_http": {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "sha256": "a227f5c08b7aeddd52b8a02368f4b0293a6614f646d7b99b63f2fed76dcf7897",
+     "size": 5120,
+     "issued": 1798840911
+    }
+   ]
+  },
+  "homesm.tasmota_sensor_mqtt": {
+   "versions": [
+    {
+     "version": "1.0.0",
+     "sha256": "689e8d7b06e3170176e9fd18a61b613ad367251dde752731e2a303b46184fab7",
+     "size": 4096,
+     "issued": 1798840911
+    }
+   ]
+  }
+ }
+}
